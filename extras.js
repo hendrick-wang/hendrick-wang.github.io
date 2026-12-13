@@ -1,0 +1,296 @@
+// Progressive enhancements. All publication data stays in index.html.
+(() => {
+  const $ = (selector, parent = document) => parent.querySelector(selector)
+  const $$ = (selector, parent = document) => [...parent.querySelectorAll(selector)]
+  const portrait = $('.avatar-image')
+  const papers = $$('.pub')
+  const icon = path => '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true">' + path + '</svg>'
+  const magnifier = icon('<circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 5.5 5.5"/>')
+  const cross = icon('<path d="m5 5 14 14M19 5 5 19"/>')
+
+  // The document height changes when results, abstracts or earlier awards open.
+  const progress = $('.reading-progress')
+  function measureReading() {
+    const page = document.documentElement
+    const range = page.scrollHeight - page.clientHeight
+    const fraction = range > 0 ? Math.min(1, Math.max(0, window.scrollY / range)) : 0
+    progress.style.transform = 'scaleX(' + fraction + ')'
+  }
+  let pending = false
+  function requestReading() {
+    if (pending) return
+    pending = true
+    requestAnimationFrame(() => {
+      pending = false
+      measureReading()
+    })
+  }
+  window.addEventListener('scroll', requestReading, {passive:true})
+  window.addEventListener('resize', requestReading)
+  window.addEventListener('pageshow', requestReading)
+  document.addEventListener('toggle', requestReading, true)
+  if ('ResizeObserver' in window) new ResizeObserver(requestReading).observe($('main'))
+  measureReading()
+
+  // Copy the local BibTeX record even when reading the site from a file URL.
+  const status = $('.copy-status')
+  for (const paper of papers) {
+    const toggle = $('.abstract-toggle', paper)
+    const abstract = $('.pub-abstract', paper)
+    const copy = $('.copy-bib', paper)
+    const manual = $('.manual-bib', paper)
+    const pre = $('pre', manual)
+    const citation = pre.textContent
+    const title = $('.pub-title', paper).textContent
+    let timeout
+    toggle.hidden = copy.hidden = false
+    function setAbstract(open) {
+      toggle.setAttribute('aria-expanded', String(open))
+      abstract.hidden = !open
+      requestReading()
+    }
+    toggle.addEventListener('click', () => setAbstract(abstract.hidden))
+    function closeManual() {
+      manual.hidden = true
+      copy.focus({preventScroll:true})
+      requestReading()
+    }
+    $('button', manual).onclick = closeManual
+    paper.addEventListener('keydown', event => {
+      if (event.key !== 'Escape') return
+      if (!manual.hidden) {
+        closeManual()
+      } else if (!abstract.hidden) {
+        setAbstract(false)
+        toggle.focus({preventScroll:true})
+      } else return
+      event.preventDefault()
+    })
+    copy.onclick = async () => {
+      clearTimeout(timeout)
+      status.textContent = ''
+      try {
+        await navigator.clipboard.writeText(citation)
+      } catch {
+        // File previews can deny the async clipboard. Keep a selectable copy if
+        // the browser also disables the legacy selection-based copy action.
+        manual.hidden = false
+        const selection = window.getSelection()
+        selection.selectAllChildren(pre)
+        let ok = false
+        try { ok = document.execCommand('copy') } catch {}
+        if (!ok) {
+          pre.focus({preventScroll:true})
+          selection.selectAllChildren(pre)
+          manual.scrollIntoView({block:'nearest'})
+          status.textContent = 'Select and copy the citation for ' + title + ' manually.'
+          requestReading()
+          return
+        }
+        selection.removeAllRanges()
+      }
+      manual.hidden = true
+      copy.classList.add('success')
+      status.textContent = 'BibTeX copied for ' + title
+      timeout = setTimeout(() => copy.classList.remove('success'), 1900)
+    }
+  }
+
+  // The portrait and the research figures share one accessible viewer.
+  const viewer = document.createElement('dialog')
+  viewer.id = 'media-viewer'
+  viewer.setAttribute('aria-labelledby', 'viewer-title')
+  viewer.innerHTML = `
+    <div class="viewer-box">
+      <div class="viewer-top">
+        <h2 id="viewer-title" aria-live="polite"></h2>
+        <button class="dismiss" aria-label="Close" autofocus>${cross}</button>
+      </div>
+      <div class="viewer-image"><img alt=""></div>
+      <div class="viewer-end">
+        <div class="paging">
+          <button class="previous" title="Left arrow">Previous</button>
+          <span class="position" aria-live="polite"></span>
+          <button class="next" title="Right arrow">Next</button>
+        </div>
+        <a class="original" target="_blank" rel="noopener">Full size</a>
+      </div>
+    </div>`
+  const map = document.createElement('a')
+  map.href = 'https://www.google.com/maps/search/?api=1&query=Bosphorus%2C%20Istanbul'
+  map.target = '_blank'
+  map.rel = 'noopener noreferrer'
+  map.textContent = 'Bosphorus, Istanbul'
+  $('.viewer-end', viewer).prepend(map)
+  document.body.append(viewer)
+
+  const titleOf = paper => $('.pub-title', paper).textContent.trim()
+  let gallery = []
+  let index = 0
+  function displayImage() {
+    const link = gallery[index]
+    const personal = link === portrait
+    const img = $('img', viewer)
+    viewer.classList.toggle('portrait-view', personal)
+    $('.paging', viewer).hidden = personal || gallery.length < 2
+    map.hidden = !personal
+    $('#viewer-title').textContent = personal ? 'On the Bosphorus, age 22' : titleOf(link.closest('.pub'))
+    $('.position', viewer).textContent = (index + 1) + ' / ' + gallery.length
+    $('.original', viewer).href = img.src = link.href
+    img.alt = $('img', link).alt
+  }
+  function openImage(event) {
+    if (!viewer.showModal || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
+    event.preventDefault()
+    const link = event.currentTarget
+    gallery = link === portrait ? [portrait] : $$('.pub:not([hidden]) .pub-thumb')
+    index = gallery.indexOf(link)
+    displayImage()
+    viewer.showModal()
+  }
+  function step(n) {
+    if (gallery.length < 2) return
+    index = (index + n + gallery.length) % gallery.length
+    displayImage()
+  }
+  portrait.addEventListener('click', openImage)
+  papers.forEach(paper => {
+    const box = $('.pub-thumb', paper)
+    const link = document.createElement('a')
+    link.className = 'pub-thumb'
+    link.href = $('img', box).src
+    link.title = 'View full figure'
+    link.setAttribute('aria-label', 'View figure for ' + titleOf(paper))
+    link.append($('img', box))
+    box.replaceWith(link)
+    link.addEventListener('click', openImage)
+  })
+  $('.next', viewer).onclick = () => step(1)
+  $('.previous', viewer).onclick = () => step(-1)
+  $('.dismiss', viewer).onclick = () => viewer.close()
+  viewer.addEventListener('click', e => { if (e.target === viewer) viewer.close() })
+  viewer.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') step(1)
+    if (e.key === 'ArrowLeft') step(-1)
+  })
+  let touch
+  viewer.addEventListener('touchstart', e => {
+    touch = e.touches.length === 1 && e.target.matches('img') ? e.touches[0] : null
+  }, {passive:true})
+  viewer.addEventListener('touchend', e => {
+    if (!touch || window.visualViewport?.scale > 1) return
+    const dx = e.changedTouches[0].clientX - touch.clientX
+    const dy = e.changedTouches[0].clientY - touch.clientY
+    if (Math.abs(dx) > Math.max(45, 2*Math.abs(dy))) step(dx < 0 ? 1 : -1)
+    touch = null
+  }, {passive:true})
+
+  // Search without changing the surrounding sections or the order of the papers.
+  const head = $('#publications .section-head')
+  head.classList.add('paper-heading')
+  head.insertAdjacentHTML('beforeend', `
+    <button class="find-toggle" aria-label="Search publications" aria-keyshortcuts="/" title="Search publications (/)">${magnifier}<kbd>/</kbd></button>
+    <div class="paper-find" role="search" hidden>
+      ${magnifier}
+      <input type="text" inputmode="search" placeholder="Title, author or venue" aria-label="Search papers by title, author or venue" autocomplete="off" spellcheck="false">
+      <output aria-live="polite"></output>
+      <button aria-label="Clear and close search" title="Clear and close (Esc)">${cross}</button>
+    </div>`)
+  const toggle = $('.find-toggle')
+  const find = $('.paper-find')
+  const field = $('input', find)
+  const count = $('output', find)
+  const normalize = text => text.toLowerCase().replace(/[†*]/g, '').replace(/\s+/g, ' ').trim()
+  const entries = papers.map(paper => ({
+    paper,
+    award: normalize($('.oral, .spotlight', paper)?.textContent || ''),
+    text: normalize([titleOf(paper), $('.pub-authors',paper).textContent, $('.pub-venue',paper).textContent].join(' '))
+  }))
+  let selectedWorks = null
+  function filter() {
+    const tokens = normalize(field.value).split(' ')
+    let total = 0
+    const author = normalize(field.value)
+    $$('.coauthor').forEach(b => b.classList.toggle('selected', normalize(b.textContent) === author))
+    entries.forEach(({paper, text, award}) => {
+      // An Oral query should not match the end of “temporal”.
+      const matches = token => /^(oral|spotlight)$/.test(token)
+        ? token === award : text.includes(token) || award.includes(token)
+      paper.hidden = selectedWorks ? !selectedWorks.has($('.pub-authors', paper)) : !tokens.every(matches)
+      if (!paper.hidden) total++
+    })
+    requestReading()
+    count.textContent = total === 0 ? 'No matches' : total + (total === 1 ? ' paper' : ' papers')
+  }
+  function search(query = '', works = null) {
+    selectedWorks = works
+    toggle.hidden = true
+    find.hidden = false
+    field.value = query
+    filter()
+    head.scrollIntoView({block: 'start'})
+    if (works) {
+      $('.paper-find button').focus({preventScroll: true})
+    } else {
+      field.focus({preventScroll: true})
+      if (query) field.select()
+    }
+  }
+  function clearSearch() {
+    selectedWorks = null
+    field.value = ''
+    filter()
+    find.hidden = true
+    toggle.hidden = false
+    toggle.focus({preventScroll: true})
+  }
+  toggle.onclick = () => search()
+  field.oninput = () => { selectedWorks = null; filter() }
+  field.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.isComposing) field.blur()
+  })
+  $('button', find).onclick = clearSearch
+  document.addEventListener('keydown', e => {
+    if (viewer.open || e.defaultPrevented || e.isComposing || e.metaKey || e.altKey || e.ctrlKey) return
+    if (e.key === 'Escape' && !find.hidden) return clearSearch()
+    if (e.key !== '/' || e.target.closest('input, textarea, select, [contenteditable]')) return
+    e.preventDefault()
+    search(field.value)
+  })
+
+  // Repeated collaborators become quiet shortcuts into the same search.
+  // Keep the original emphasis and the superscripts intact.
+  const groups = new Map()
+  for (const authors of $$('.pub-authors')) {
+    for (const node of [...authors.childNodes]) {
+      if (node.nodeType !== Node.TEXT_NODE) continue
+      for (const piece of node.data.split(',')) {
+        const name = piece.trim()
+        if (!name || name === 'et al.') continue
+        if (!groups.has(name)) groups.set(name, new Set())
+        groups.get(name).add(authors)
+      }
+    }
+  }
+  const repeated = [...groups].filter(([, works]) => works.size > 1)
+  for (const [name, works] of repeated) {
+    const buttons = []
+    for (const authors of works) {
+      const node = [...authors.childNodes].find(n => n.nodeType === Node.TEXT_NODE && n.data.split(',').some(s => s.trim() === name))
+      if (!node) continue
+      const run = node.splitText(node.data.indexOf(name))
+      run.splitText(name.length)
+      const b = document.createElement('button')
+      b.className = 'coauthor'
+      b.textContent = name
+      b.title = 'View ' + works.size + ' papers with ' + name
+      b.setAttribute('aria-label', b.title)
+      run.replaceWith(b)
+      buttons.push(b)
+      const highlight = active => buttons.forEach(btn => btn.classList.toggle('match',active))
+      b.onmouseenter = b.onfocus = () => highlight(true)
+      b.onmouseleave = b.onblur = () => highlight(false)
+      b.onclick = () => { highlight(false); search(name, works) }
+    }
+  }
+})()

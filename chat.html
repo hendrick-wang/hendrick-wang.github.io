@@ -10,10 +10,12 @@
   <link rel="stylesheet" href="./chat.css" />
   <script>
     (function () {
-      var t = localStorage.getItem('theme') || 'light';
+      var t = 'light';
+      try { t = localStorage.getItem('theme') || 'light'; } catch {}
       if (t !== 'light') document.documentElement.setAttribute('data-theme', t);
     })();
   </script>
+  <script defer src="./chat.js"></script>
 </head>
 <body>
 
@@ -24,216 +26,111 @@
   </button>
 </div>
 
-<main class="wrap">
-
-  <p class="back"><a href="./index.html">← Back to homepage</a></p>
-
-  <header class="chat-header">
-    <h1 class="name">Let's Chat</h1>
-    <p class="bio">
-      Always happy to talk with <strong>VCs, researchers, and AI practitioners</strong> — whether it's
-      about agentic systems, multi-agent RL, TeachMaster, quant, or just a coffee.
-      Pick whichever way feels easier.
-    </p>
+<main class="wrap chat">
+  <a class="home" href="./index.html"><svg width="20" height="20" viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 3l9 7v10h-6v-7H9v7H3Z"/></svg> Yuheng Wang</a>
+  <header class="intro">
+    <div>
+      <h1>Let’s Chat</h1>
+      <p>I’m happy to talk with researchers, AI practitioners and investors about agentic systems, multi-agent RL, TeachMaster or quant. If you’re in Shanghai, let’s grab coffee.</p>
+    </div>
+    <img src="./document/life_figure.png" width="104" height="104" alt="Yuheng Wang">
   </header>
 
-  <section class="section chat-grid">
-
-    <!-- ============= WeChat ============= -->
-    <div class="chat-card">
-      <h2 class="chat-title">On WeChat</h2>
-      <p class="chat-desc">Fastest for a quick back-and-forth. Please mention where you found me.</p>
-
-      <div class="wechat-block">
-        <div class="qr">
-          <img src="./document/wechat.jpg" alt="WeChat QR" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-          <div class="qr-fallback">QR&nbsp;code</div>
-        </div>
-        <div class="wechat-meta">
-          <p class="label">WeChat ID</p>
-          <p class="value" id="wechat-id">Hendrick_Wang0611</p>
-          <button type="button" class="copy-btn" data-copy="wechat-id">Copy</button>
+  <div class="methods">
+    <section class="wechat" aria-labelledby="wechat-title">
+      <h2 id="wechat-title"><svg width="20" height="20" viewBox="0 0 24 24" class="icon wechat-mark" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 15.7a9.4 9.4 0 0 1-4-.3L3.3 17l.9-3.2A5.8 5.8 0 0 1 2 9.5C2 6 5.4 3 9.7 3c3.9 0 7.1 2.5 7.6 5.6"/><path d="M22 14.4c0 1.5-.8 2.9-2 3.9l.6 2.5-2.8-1.4a8 8 0 0 1-2.2.3c-3.6 0-6.5-2.4-6.5-5.3S12 9 15.6 9c3.5 0 6.4 2.5 6.4 5.4Z" fill="var(--bg)"/><path d="M7 8h.01M12 8h.01m1.5 5h.01m4 0h.01" stroke-width="2.2"/></svg> WeChat</h2>
+      <p class="note">When you add me, please mention where you found me.</p>
+      <div class="wechat-contact">
+        <a class="qr" href="./document/wechat.jpg" target="_blank" rel="noopener" aria-label="Open the full-size WeChat QR code">
+          <img src="./document/wechat.jpg" alt="Yuheng Wang’s WeChat QR code" width="888" height="1131">
+        </a>
+        <div class="identity">
+          <p id="wechat-id">Hendrick_Wang0611</p>
+          <button type="button" class="secondary" id="chat-copy-id" hidden><svg width="20" height="20" viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2"/></svg> Copy WeChat ID</button>
+          <span class="feedback" id="chat-id-status" role="status"></span>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- ============= Email booking ============= -->
-    <div class="chat-card">
-      <h2 class="chat-title">Book by Email</h2>
-      <p class="chat-desc">Fill this in — it opens your mail app with everything pre-written in English.</p>
-
-      <form id="book-form" class="book-form" onsubmit="return buildMail(event)">
+    <section class="email" aria-labelledby="email-title">
+      <h2 id="email-title"><svg width="20" height="20" viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="2.5"/><path d="m3 6 8 6a1.6 1.6 0 0 0 2 0l8-6"/></svg> Schedule a chat</h2>
+      <p class="note">Suggest a time below or email me directly at <a href="mailto:yuhengwangagent@gmail.com" id="chat-address">yuhengwangagent@gmail.com</a>.</p>
+      <form id="book-form" hidden>
         <label>
           <span>Your name</span>
-          <input type="text" name="name" required placeholder="Jane Doe" />
+          <input type="text" name="name" autocomplete="name" required pattern=".*\S.*" placeholder="Jane Doe">
         </label>
-
         <label>
-          <span>Affiliation / role</span>
-          <input type="text" name="role" placeholder="e.g. Partner @ Sequoia · Researcher @ MIT" />
+          <span>Affiliation (optional)</span>
+          <input type="text" name="role" autocomplete="organization" placeholder="School or company">
         </label>
-
         <label>
-          <span>You are a…</span>
+          <span>Your role</span>
           <select name="kind" required>
-            <option value="">Select one</option>
-            <option value="VC / investor">VC / investor</option>
-            <option value="researcher / student">Researcher / student</option>
-            <option value="AI practitioner / engineer">AI practitioner / engineer</option>
-            <option value="founder">Founder</option>
+            <option value="">Choose a role</option>
+            <option value="an investor">VC / investor</option>
+            <option value="a researcher">Researcher</option>
+            <option value="a student">Student</option>
+            <option value="an AI practitioner">AI practitioner</option>
+            <option value="an engineer">Engineer</option>
+            <option value="a founder">Founder</option>
             <option value="other">Other</option>
           </select>
         </label>
-
         <label>
-          <span>Preferred date &amp; time</span>
-          <input type="datetime-local" name="when" required />
-        </label>
-
-        <label>
-          <span>Time zone</span>
-          <input type="text" name="tz" placeholder="e.g. GMT+8 / PT / ET" value="GMT+8" />
-        </label>
-
-        <label>
-          <span>Preferred channel</span>
+          <span>How to meet</span>
           <select name="channel">
-            <option value="Tencent Meeting">Tencent Meeting</option>
-            <option value="Zoom">Zoom</option>
-            <option value="Google Meet">Google Meet</option>
-            <option value="WeChat call">WeChat call</option>
-            <option value="Phone">Phone</option>
-            <option value="In person (Shanghai)">In person (Shanghai)</option>
+            <option value="on Tencent Meeting">Tencent Meeting</option>
+            <option value="on Zoom">Zoom</option>
+            <option value="on Google Meet">Google Meet</option>
+            <option value="on WeChat">WeChat call</option>
+            <option value="by phone">Phone</option>
+            <option value="in person in Shanghai">In person (Shanghai)</option>
           </select>
         </label>
-
-        <label class="full">
-          <span>What would you like to discuss? (a sentence is enough)</span>
-          <textarea name="topic" rows="3" required placeholder="A quick chat about agentic RL benchmarks…"></textarea>
+        <div class="chat-time">
+          <label>
+            <span>Date and time</span>
+            <input type="datetime-local" name="when" required>
+          </label>
+          <label>
+            <span>Time zone</span>
+            <input type="text" name="tz" value="GMT+8" required pattern=".*\S.*">
+          </label>
+        </div>
+        <label class="chat-topic">
+          <span>What would you like to discuss?</span>
+          <textarea name="topic" rows="3" required placeholder="I’d love to discuss how you evaluate multi-agent systems."></textarea>
         </label>
 
-        <button type="submit" class="submit-btn">Compose email →</button>
-        <p class="form-note">Preview your email below, then copy or open it in your mail app.</p>
-
-        <div id="mail-preview" class="mail-preview" hidden>
-          <p class="preview-label">Composed email — copy or open manually</p>
-          <div class="preview-row">
-            <span class="preview-key">To</span>
-            <code>yuhengwangagent@gmail.com</code>
-          </div>
-          <div class="preview-row">
-            <span class="preview-key">Subject</span>
-            <code id="pv-subject"></code>
-          </div>
-          <pre id="pv-body" class="preview-body"></pre>
-          <div class="preview-actions">
-            <button type="button" class="copy-btn" id="pv-copy">Copy email</button>
-            <a id="pv-mailto" class="preview-mailto" href="#">Open in mail app</a>
-          </div>
+        <div class="form-end">
+          <button class="primary" type="submit" aria-haspopup="dialog" aria-controls="mail-preview"><svg width="20" height="20" viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3a1 1 0 0 1 1-1h9l5 5v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM14 2v6h5M8 12h7m-7 4h5"/></svg> Preview email</button>
+          <span>You’ll send it from your mail app.</span>
         </div>
       </form>
+    </section>
+  </div>
+
+  <dialog id="mail-preview" aria-labelledby="draft-title">
+    <div class="draft-sheet">
+      <header>
+        <h2 id="draft-title">Email draft</h2>
+        <button class="close" type="button" aria-label="Close draft"><svg width="20" height="20" viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+      </header>
+      <div id="chat-draft">
+        <p class="row"><span>To</span> <span id="pv-to"></span></p>
+        <p class="row"><span>Subject</span> <span id="pv-subject"></span></p>
+        <div id="pv-body"></div>
+      </div>
+      <p class="note">Send your request from your mail app. I’ll reply to confirm the time.</p>
+      <div class="draft-actions">
+        <a href="mailto:yuhengwangagent@gmail.com" class="primary" id="pv-mailto"><svg width="20" height="20" viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="2.5"/><path d="m3 6 8 6a1.6 1.6 0 0 0 2 0l8-6"/></svg> Open in mail app</a>
+        <button type="button" class="secondary" id="pv-copy"><svg width="20" height="20" viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2"/></svg> Copy email</button>
+        <button type="button" class="edit">Edit details</button>
+      </div>
+      <span id="chat-copy-status" class="feedback" role="status"></span>
     </div>
-
-  </section>
-
+  </dialog>
 </main>
-
-<script>
-  // Theme switcher
-  (function () {
-    var root = document.documentElement;
-    var btn = document.getElementById('theme-toggle');
-    function apply(t) {
-      if (t === 'light') root.removeAttribute('data-theme');
-      else root.setAttribute('data-theme', t);
-      localStorage.setItem('theme', t);
-    }
-    apply(localStorage.getItem('theme') || 'light');
-    btn.addEventListener('click', function () {
-      var cur = localStorage.getItem('theme') || 'light';
-      apply(cur === 'ink' ? 'light' : 'ink');
-    });
-  })();
-
-  // Copy WeChat ID
-  document.querySelectorAll('.copy-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const el = document.getElementById(btn.dataset.copy);
-      if (!el) return;
-      navigator.clipboard.writeText(el.textContent.trim()).then(() => {
-        const old = btn.textContent;
-        btn.textContent = 'Copied ✓';
-        setTimeout(() => (btn.textContent = old), 1500);
-      });
-    });
-  });
-
-  // Build the mailto: URL
-  function buildMail(e) {
-    e.preventDefault();
-    const f = e.target;
-    const g = k => (f.elements[k]?.value || '').trim();
-
-    const name = g('name');
-    const role = g('role');
-    const kind = g('kind');
-    const when = g('when');
-    const tz   = g('tz') || 'GMT+8';
-    const channel = g('channel');
-    const topic = g('topic');
-
-    const whenPretty = when
-      ? new Date(when).toLocaleString('en-US', {
-          weekday: 'long', year: 'numeric', month: 'long',
-          day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false,
-        })
-      : '';
-
-    const subject = `[Chat request] ${name} — ${topic.split('\n')[0].slice(0, 60)}`;
-
-    const body =
-`Hi Yuheng,
-
-I'd love to grab some time with you.
-
-  • Name        : ${name}
-  • Affiliation : ${role || '—'}
-  • Role        : ${kind}
-  • Proposed    : ${whenPretty} (${tz})
-  • Channel     : ${channel}
-
-What I'd like to discuss:
-${topic}
-
-Please let me know if the time works, or feel free to suggest another slot.
-
-Best,
-${name}
-`;
-
-    const href = `mailto:yuhengwangagent@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-
-    // Show the preview panel
-    document.getElementById('pv-subject').textContent = subject;
-    document.getElementById('pv-body').textContent = body;
-    document.getElementById('pv-mailto').href = href;
-    const box = document.getElementById('mail-preview');
-    box.hidden = false;
-    box.scrollIntoView({behavior: 'smooth', block: 'start'});
-
-    // Wire up copy-email button
-    const cp = document.getElementById('pv-copy');
-    cp.onclick = () => {
-      const text = `To: yuhengwangagent@gmail.com\nSubject: ${subject}\n\n${body}`;
-      navigator.clipboard.writeText(text).then(() => {
-        cp.textContent = 'Copied ✓';
-        setTimeout(() => (cp.textContent = 'Copy email'), 1500);
-      });
-    };
-
-    return false;
-  }
-</script>
-
 </body>
 </html>

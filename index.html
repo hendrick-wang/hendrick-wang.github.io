@@ -7,15 +7,21 @@
   <meta name="author" content="Yuheng Wang" />
   <link rel="icon" href="./assets/img/favicon.png" />
   <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./extras.css" />
+  <script defer src="./extras.js"></script>
+  <script defer src="./weather.js"></script>
+  <script defer src="./fitness.js"></script>
   <script>
     // Apply saved theme before render to avoid FOUC
     (function () {
-      var t = localStorage.getItem('theme') || 'light';
+      var t = 'light';
+      try { t = localStorage.getItem('theme') || 'light'; } catch {}
       if (t !== 'light') document.documentElement.setAttribute('data-theme', t);
     })();
   </script>
 </head>
 <body>
+<div class="reading-progress" aria-hidden="true"></div>
 
 <div class="theme-switch">
   <button type="button" id="theme-toggle" aria-label="Toggle dark mode" title="Toggle theme">
@@ -30,7 +36,15 @@
   <header class="header">
     <div class="header-top">
       <div class="header-heading">
-        <h1 class="name">Yuheng Wang</h1>
+        <div class="name-line">
+          <h1 class="name">Yuheng Wang</h1>
+          <a class="weather" href="https://www.weather.com.cn/weather/101020100.shtml" target="_blank" rel="noopener noreferrer" title="Shanghai weather forecast">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M20 10c0 5.7-8 12-8 12S4 15.7 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/>
+            </svg>
+            <span>Shanghai</span><span id="temperature">weather</span>
+          </a>
+        </div>
         <nav class="contact">
           <a href="mailto:yuhengwangagent@gmail.com">
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
@@ -59,10 +73,9 @@
         </nav>
       </div>
       <div class="avatar">
-        <a class="avatar-image" href="./document/life_figure.png" aria-describedby="avatar-caption">
+        <a class="avatar-image" href="./document/life_figure.png">
           <img src="./document/life_figure.png" alt="Yuheng Wang aboard a cruise ship on the Bosphorus in Istanbul, age 22" />
         </a>
-        <span class="avatar-caption" id="avatar-caption">Taken at age 22 aboard a cruise ship on the <a href="https://www.google.com/maps/search/?api=1&amp;query=Bosphorus%2C%20Istanbul" target="_blank" rel="noopener noreferrer">Bosphorus</a>.</span>
       </div>
     </div>
 
@@ -97,156 +110,310 @@
   </header>
 
   <!-- =========== 01 · PUBLICATIONS =========== -->
-  <section class="section">
+  <section class="section" id="publications">
     <div class="section-head">
-      <h2 class="section-title">Selected Publications</h2>
+      <div class="publications-heading">
+        <h2 class="section-title">Selected Publications</h2>
+        <a class="full-publications" href="https://scholar.google.com.hk/citations?hl=zh-CN&amp;user=5S2upPUAAAAJ" target="_blank" rel="noopener noreferrer" aria-label="All publications on Google Scholar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 1 9l11 7 9-5.727V17h2V9zM5 13.18v4L12 21l7-3.82v-4L12 17z"/></svg>
+          All Publications
+        </a>
+      </div>
       <p class="section-sub"><sup>†</sup> co-first-author &nbsp;&nbsp; <sup>*</sup> corresponding author</p>
     </div>
 
+    <span class="copy-status" role="status"></span>
     <div class="pubs">
 
-      <article class="pub">
+      <article class="pub" id="teachmaster">
         <div class="pub-thumb"><img src="./assets/img/teachmaster1_00.png" alt="TeachMaster" /></div>
         <div class="pub-body">
           <a class="pub-title" href="https://aclanthology.org/2026.acl-industry.7/">TeachMaster: Generative Teaching via Code</a>
           <p class="pub-authors">
-            <span class="me">Yuheng Wang</span>, Runde Yang, Lin Wu, Jie Zhang, Jingru Fan, Ruoyu Fu, Tianle Zhou, Huatao Li, Siheng Chen, Weinan E, Chen Qian<sup>*</sup>
+            <span class="me">Yuheng Wang</span>, Runde Yang, Lin Wu, Jie Zhang, Jingru Fan, Tianle Zhou, Ruoyu Fu, Huatao Li, Ruijie Shi, Siheng Chen, Weinan E, Chen Qian<sup>*</sup>
           </p>
-          <span class="pub-venue">ACL 2026</span>
-          <p class="pub-links">
-            <a href="https://aclanthology.org/2026.acl-industry.7/">PDF</a>
-            <span class="sep">/</span>
-            <a href="https://www.teachmaster.cn/">Code</a>
-            <span class="sep">/</span>
-            <a href="https://aclanthology.org/2026.acl-industry.7/">BibTeX</a>
-          </p>
+          <div class="venue-line"><span class="pub-venue">ACL 2026</span></div>
+        </div>
+        <div class="pub-more">
+          <div class="pub-links">
+            <a href="https://aclanthology.org/2026.acl-industry.7.pdf">PDF</a>
+            <a href="https://www.teachmaster.cn/">Project</a>
+            <button type="button" class="abstract-toggle" aria-controls="teachmaster-abstract" aria-expanded="false" hidden>Abstract <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
+            <button type="button" class="copy-bib" aria-label="Copy BibTeX for teachmaster" title="Copy BibTeX" hidden>
+              <span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8.5" height="9" rx="1.5"/><path d="M10.5 3.5v-.3A1.7 1.7 0 0 0 8.8 1.5H3.5a1.7 1.7 0 0 0-1.7 1.7v5.6a1.7 1.7 0 0 0 1.7 1.7"/></svg> BibTeX</span><span class="copied"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.5 8.5 3.5 3.5L14 4"/></svg> Copied</span>
+            </button>
+          </div>
+          <div class="pub-abstract" id="teachmaster-abstract" hidden>
+            <p>TeachMaster turns a teacher’s lesson plan into a video. A team of agents writes code to lay out each scene, animate it and render the result. Teachers can revise an explanation or a diagram by editing the corresponding code. <a href="https://aclanthology.org/2026.acl-industry.7/">Full abstract</a></p>
+          </div>
+          <div class="manual-bib" hidden>
+            <p>Copy the selected citation manually. <button type="button">Close</button></p>
+            <pre tabindex="0">@inproceedings{wang-etal-2026-teachmaster,
+  title = {{TeachMaster: Generative Teaching via Code}},
+  author = {Yuheng Wang and Runde Yang and Lin Wu and Jie Zhang and Jingru Fan and Tianle Zhou and Ruoyu Fu and Huatao Li and Ruijie Shi and Siheng Chen and Weinan E and Chen Qian},
+  year = {2026},
+  booktitle = {Proceedings of the 64th Annual Meeting of the Association for Computational Linguistics (Volume 6: Industry Track)},
+  publisher = {Association for Computational Linguistics},
+  pages = {88--98},
+  doi = {10.18653/v1/2026.acl-industry.7},
+  url = {https://aclanthology.org/2026.acl-industry.7/}
+}</pre>
+          </div>
         </div>
       </article>
 
-      <article class="pub">
+      <article class="pub" id="prism">
         <div class="pub-thumb"><img src="./assets/img/PRISM.png" alt="PRISM" /></div>
         <div class="pub-body">
-          <a class="pub-title" href="https://arxiv.org/pdf/2605.19382">PRISM: A Benchmark for Programmatic Spatial-Temporal Reasoning</a>
+          <a class="pub-title" href="https://arxiv.org/abs/2605.19382">PRISM: A Benchmark for Programmatic Spatial-Temporal Reasoning</a>
           <p class="pub-authors">
             Qiran Zhang<sup>†</sup>, <span class="me">Yuheng Wang</span><sup>†</sup>, Runde Yang, Lin Wu, Jingru Fan, Shu Yao, Jie Zhang, Tianle Zhou, Huatao Li, Ruijie Shi, Yihan Li, Chen Qian<sup>*</sup>
           </p>
-          <span class="pub-venue">NeurIPS 2026</span>
-          <p class="pub-links">
+          <div class="venue-line"><span class="pub-venue">NeurIPS 2026</span></div>
+        </div>
+        <div class="pub-more">
+          <div class="pub-links">
             <a href="https://arxiv.org/pdf/2605.19382">PDF</a>
-            <span class="sep">/</span>
             <a href="https://github.com/positionprivacy/PRISM">Code</a>
-            <span class="sep">/</span>
-            <a href="https://arxiv.org/abs/2605.19382">BibTeX</a>
-          </p>
+            <button type="button" class="abstract-toggle" aria-controls="prism-abstract" aria-expanded="false" hidden>Abstract <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
+            <button type="button" class="copy-bib" aria-label="Copy BibTeX for prism" title="Copy BibTeX" hidden>
+              <span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8.5" height="9" rx="1.5"/><path d="M10.5 3.5v-.3A1.7 1.7 0 0 0 8.8 1.5H3.5a1.7 1.7 0 0 0-1.7 1.7v5.6a1.7 1.7 0 0 0 1.7 1.7"/></svg> BibTeX</span><span class="copied"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.5 8.5 3.5 3.5L14 4"/></svg> Copied</span>
+            </button>
+          </div>
+          <div class="pub-abstract" id="prism-abstract" hidden>
+            <p>An animation can run without errors and still put a label in the wrong place. PRISM uses 10,372 examples in English and Chinese to test whether generated code places objects correctly and keeps them in the right positions as scenes change. <a href="https://arxiv.org/abs/2605.19382">Full abstract</a></p>
+          </div>
+          <div class="manual-bib" hidden>
+            <p>Copy the selected citation manually. <button type="button">Close</button></p>
+            <pre tabindex="0">@misc{zhang2026prism,
+  title = {{PRISM: A Benchmark for Programmatic Spatial-Temporal Reasoning}},
+  author = {Qiran Zhang and Yuheng Wang and Runde Yang and Lin Wu and Jingru Fan and Shu Yao and Jie Zhang and Tianle Zhou and Huatao Li and Ruijie Shi and Yihan Li and Chen Qian},
+  year = {2026},
+  eprint = {2605.19382},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.AI},
+  url = {https://arxiv.org/abs/2605.19382}
+}</pre>
+          </div>
         </div>
       </article>
 
-      <article class="pub">
+      <article class="pub" id="formfactory">
         <div class="pub-thumb"><img src="./assets/img/image-1.png" alt="FormFactory" /></div>
         <div class="pub-body">
-          <a class="pub-title" href="https://dl.acm.org/doi/epdf/10.1145/3746027.3758285">FormFactory: An Interactive Benchmarking Suite for Multimodal Form-Filling Agents</a>
+          <a class="pub-title" href="https://arxiv.org/abs/2506.01520">FormFactory: An Interactive Benchmarking Suite for Multimodal Form-Filling Agents</a>
           <p class="pub-authors">
             Bobo Li<sup>†</sup>, <span class="me">Yuheng Wang</span><sup>†</sup>, Hao Fei<sup>*</sup>, Juncheng Li, Wei Ji, Mong-Li Lee, Wynne Hsu
           </p>
-          <span class="pub-venue">ACM MM 2025</span><span class="oral">Oral</span>
-          <p class="pub-links">
-            <a href="https://dl.acm.org/doi/epdf/10.1145/3746027.3758285">PDF</a>
-            <span class="sep">/</span>
-            <a href="https://formfactory-ai.github.io/">Code</a>
-            <span class="sep">/</span>
-            <a href="https://arxiv.org/abs/2506.01520">BibTeX</a>
-          </p>
+          <div class="venue-line"><span class="pub-venue">ACM MM 2025</span><span class="oral">Oral</span></div>
+        </div>
+        <div class="pub-more">
+          <div class="pub-links">
+            <a href="https://arxiv.org/pdf/2506.01520">PDF</a>
+            <a href="https://formfactory-ai.github.io/">Project</a>
+            <a href="https://github.com/formfactory-ai/formfactory">Code</a>
+            <button type="button" class="abstract-toggle" aria-controls="formfactory-abstract" aria-expanded="false" hidden>Abstract <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
+            <button type="button" class="copy-bib" aria-label="Copy BibTeX for formfactory" title="Copy BibTeX" hidden>
+              <span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8.5" height="9" rx="1.5"/><path d="M10.5 3.5v-.3A1.7 1.7 0 0 0 8.8 1.5H3.5a1.7 1.7 0 0 0-1.7 1.7v5.6a1.7 1.7 0 0 0 1.7 1.7"/></svg> BibTeX</span><span class="copied"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.5 8.5 3.5 3.5L14 4"/></svg> Copied</span>
+            </button>
+          </div>
+          <div class="pub-abstract" id="formfactory-abstract" hidden>
+            <p>FormFactory asks multimodal agents to read documents and enter the right values into interactive web forms. The benchmark checks their submissions across 20 layouts, including forms with menus, checkboxes and file uploads. <a href="https://arxiv.org/abs/2506.01520">Full abstract</a></p>
+          </div>
+          <div class="manual-bib" hidden>
+            <p>Copy the selected citation manually. <button type="button">Close</button></p>
+            <pre tabindex="0">@inproceedings{li2025formfactory,
+  title = {{FormFactory: An Interactive Benchmarking Suite for Multimodal Form-Filling Agents}},
+  author = {Bobo Li and Yuheng Wang and Hao Fei and Juncheng Li and Wei Ji and Mong-Li Lee and Wynne Hsu},
+  year = {2025},
+  booktitle = {Proceedings of the 33rd ACM International Conference on Multimedia},
+  publisher = {Association for Computing Machinery},
+  pages = {13273--13280},
+  doi = {10.1145/3746027.3758285},
+  url = {https://doi.org/10.1145/3746027.3758285}
+}</pre>
+          </div>
         </div>
       </article>
 
-      <article class="pub">
+      <article class="pub" id="model-slices">
         <div class="pub-thumb"><img src="./assets/img/model_slices.png" alt="Collaborative Learning and Reasoning over Model Slices" /></div>
         <div class="pub-body">
           <a class="pub-title" href="https://arxiv.org/abs/2610.12927">Collaborative Learning and Reasoning over Model Slices</a>
           <p class="pub-authors">
             <span class="me">Yuheng Wang</span><sup>†</sup>, Runde Yang<sup>†</sup>, Zhuohan Bao, Qiran Zhang, Huatao Li, Yiyang Zheng, Lin Wu, Jingru Fan, Shu Yao, Yihan Li, Zhi Li, Chen Qian
           </p>
-          <span class="pub-venue">Preprint · October 2026</span>
-          <p class="pub-links">
+          <div class="venue-line"><span class="pub-venue">Preprint · October 2026</span></div>
+        </div>
+        <div class="pub-more">
+          <div class="pub-links">
             <a href="https://arxiv.org/pdf/2610.12927">PDF</a>
-            <span class="sep">/</span>
             <a href="https://github.com/SJTUFreshman/collaborative-learning">Code</a>
-            <span class="sep">/</span>
-            <a href="https://arxiv.org/abs/2610.12927">BibTeX</a>
-          </p>
+            <button type="button" class="abstract-toggle" aria-controls="model-slices-abstract" aria-expanded="false" hidden>Abstract <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
+            <button type="button" class="copy-bib" aria-label="Copy BibTeX for model-slices" title="Copy BibTeX" hidden>
+              <span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8.5" height="9" rx="1.5"/><path d="M10.5 3.5v-.3A1.7 1.7 0 0 0 8.8 1.5H3.5a1.7 1.7 0 0 0-1.7 1.7v5.6a1.7 1.7 0 0 0 1.7 1.7"/></svg> BibTeX</span><span class="copied"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.5 8.5 3.5 3.5L14 4"/></svg> Copied</span>
+            </button>
+          </div>
+          <div class="pub-abstract" id="model-slices-abstract" hidden>
+            <p>Can smaller models working together catch mistakes that a single large model overlooks? This study divides a comparable parameter budget among different models and teaches them when to reconsider a step or pass the problem to a collaborator. <a href="https://arxiv.org/abs/2610.12927">Full abstract</a></p>
+          </div>
+          <div class="manual-bib" hidden>
+            <p>Copy the selected citation manually. <button type="button">Close</button></p>
+            <pre tabindex="0">@misc{wang2026collaborative,
+  title = {{Collaborative Learning and Reasoning over Model Slices}},
+  author = {Yuheng Wang and Runde Yang and Zhuohan Bao and Qiran Zhang and Huatao Li and Yiyang Zheng and Lin Wu and Jingru Fan and Shu Yao and Yihan Li and Zhi Li and Chen Qian},
+  year = {2026},
+  eprint = {2610.12927},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.AI},
+  url = {https://arxiv.org/abs/2610.12927}
+}</pre>
+          </div>
         </div>
       </article>
 
-      <article class="pub">
+      <article class="pub" id="lamp">
         <div class="pub-thumb"><img src="./assets/img/lamp.png" alt="LAMP: Learning Agentic Multidimensional Planning for Image Editing" /></div>
         <div class="pub-body">
-          <a class="pub-title" href="https://arxiv.org/pdf/2612.07127">LAMP: Learning Agentic Multidimensional Planning for Image Editing</a>
+          <a class="pub-title" href="https://arxiv.org/abs/2612.07127">LAMP: Learning Agentic Multidimensional Planning for Image Editing</a>
           <p class="pub-authors">
             <span class="me">Yuheng Wang</span>, Zhuohan Bao, Runde Yang, Qiran Zhang, Fengyuan Ran, Ruijie Shi, Qi He, Haijie Gu, Lei Xiao, Shijia E, Chen Qian
           </p>
-          <span class="pub-venue">Tencent Tech Report · December 2026</span>
-          <p class="pub-links">
+          <div class="venue-line"><span class="pub-venue">Tencent Tech Report · December 2026</span></div>
+        </div>
+        <div class="pub-more">
+          <div class="pub-links">
             <a href="https://arxiv.org/pdf/2612.07127">PDF</a>
-            <span class="sep">/</span>
-            <a href="https://arxiv.org/pdf/2612.07127">Code</a>
-            <span class="sep">/</span>
-            <a href="https://arxiv.org/pdf/2612.07127">BibTeX</a>
-          </p>
+            <a href="https://github.com/Yanghuabei-design/LAMP-Tencent">Code</a>
+            <button type="button" class="abstract-toggle" aria-controls="lamp-abstract" aria-expanded="false" hidden>Abstract <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
+            <button type="button" class="copy-bib" aria-label="Copy BibTeX for lamp" title="Copy BibTeX" hidden>
+              <span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8.5" height="9" rx="1.5"/><path d="M10.5 3.5v-.3A1.7 1.7 0 0 0 8.8 1.5H3.5a1.7 1.7 0 0 0-1.7 1.7v5.6a1.7 1.7 0 0 0 1.7 1.7"/></svg> BibTeX</span><span class="copied"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.5 8.5 3.5 3.5L14 4"/></svg> Copied</span>
+            </button>
+          </div>
+          <div class="pub-abstract" id="lamp-abstract" hidden>
+            <p>Improving the legibility of text in an advertisement can accidentally change the product’s appearance. LAMP predicts these trade-offs before choosing an edit, checks the result and rolls back changes that harm features the editor wants to preserve. <a href="https://arxiv.org/abs/2612.07127">Full abstract</a></p>
+          </div>
+          <div class="manual-bib" hidden>
+            <p>Copy the selected citation manually. <button type="button">Close</button></p>
+            <pre tabindex="0">@article{wang2026lamp,
+  title = {{LAMP: Learning Agentic Multidimensional Planning for Image Editing}},
+  author = {Yuheng Wang and Zhuohan Bao and Runde Yang and Qiran Zhang and Fengyuan Ran and Ruijie Shi and Qi He and Haijie Gu and Lei Xiao and Shijia E and Chen Qian},
+  year = {2026},
+  journal = {arXiv preprint arXiv:2612.07127},
+  eprint = {2612.07127},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.CV},
+  url = {https://arxiv.org/abs/2612.07127}
+}</pre>
+          </div>
         </div>
       </article>
 
-      <article class="pub">
+      <article class="pub" id="agentxray">
         <div class="pub-thumb"><img src="./assets/img/xray.png" alt="AgentXRay" /></div>
         <div class="pub-body">
-          <a class="pub-title" href="https://arxiv.org/pdf/2602.05353">AgentXRay: White-Boxing Agentic Systems via Workflow Reconstruction</a>
+          <a class="pub-title" href="https://arxiv.org/abs/2602.05353">AgentXRay: White-Boxing Agentic Systems via Workflow Reconstruction</a>
           <p class="pub-authors">
             Ruijie Shi, Houbin Zhang, Yuecheng Han, <span class="me">Yuheng Wang</span>, Jingru Fan, Runde Yang, Yufan Dang, Huatao Li, Dewen Liu, Yuan Cheng, Chen Qian<sup>*</sup>
           </p>
-          <span class="pub-venue">ICML 2026</span>
-          <p class="pub-links">
+          <div class="venue-line"><span class="pub-venue">ICML 2026</span></div>
+        </div>
+        <div class="pub-more">
+          <div class="pub-links">
             <a href="https://arxiv.org/pdf/2602.05353">PDF</a>
-            <span class="sep">/</span>
-            <a href="https://arxiv.org/abs/2602.05353">Code</a>
-            <span class="sep">/</span>
-            <a href="https://arxiv.org/abs/2602.05353">BibTeX</a>
-          </p>
+            <a href="https://github.com/shiowen/AgentXRay">Code</a>
+            <button type="button" class="abstract-toggle" aria-controls="agentxray-abstract" aria-expanded="false" hidden>Abstract <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
+            <button type="button" class="copy-bib" aria-label="Copy BibTeX for agentxray" title="Copy BibTeX" hidden>
+              <span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8.5" height="9" rx="1.5"/><path d="M10.5 3.5v-.3A1.7 1.7 0 0 0 8.8 1.5H3.5a1.7 1.7 0 0 0-1.7 1.7v5.6a1.7 1.7 0 0 0 1.7 1.7"/></svg> BibTeX</span><span class="copied"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.5 8.5 3.5 3.5L14 4"/></svg> Copied</span>
+            </button>
+          </div>
+          <div class="pub-abstract" id="agentxray-abstract" hidden>
+            <p>AgentXRay uses examples of a system’s inputs and outputs to build an editable workflow that approximates its behavior. It searches for a sequence of agent roles and tool calls that can reproduce the observed answers. <a href="https://arxiv.org/abs/2602.05353">Full abstract</a></p>
+          </div>
+          <div class="manual-bib" hidden>
+            <p>Copy the selected citation manually. <button type="button">Close</button></p>
+            <pre tabindex="0">@inproceedings{shi2026agentxray,
+  title = {{AgentXRay: White-Boxing Agentic Systems via Workflow Reconstruction}},
+  author = {Ruijie Shi and Houbin Zhang and Yuecheng Han and Yuheng Wang and Jingru Fan and Runde Yang and Yufan Dang and Huatao Li and Dewen Liu and Yuan Cheng and Chen Qian},
+  year = {2026},
+  booktitle = {International Conference on Machine Learning},
+  eprint = {2602.05353},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.AI},
+  url = {https://arxiv.org/abs/2602.05353}
+}</pre>
+          </div>
         </div>
       </article>
 
-      <article class="pub">
+      <article class="pub" id="rigor">
         <div class="pub-thumb"><img src="./assets/img/RIGOR.png" alt="RIGOR" /></div>
         <div class="pub-body">
-          <a class="pub-title" href="https://hendrick-wang.github.io/">RIGOR: Risk-Gated Topology Adaptation for Robust LLM Multi-Agent Reasoning</a>
+          <a class="pub-title" href="https://neurips.cc/virtual/2026/loc/sydney/poster/155746">RIGOR: Risk-Gated Topology Adaptation for Robust LLM Multi-Agent Reasoning</a>
           <p class="pub-authors">
             Fengyuan Ran, Yikuan Wang, Yanming Li, Wenjie Lu, Tongtong Wu, Senquan Yi, <span class="me">Yuheng Wang</span>, Qiqi Lin, Yuxin Wu, Minghui Zhou, Naiqiang Tan, Li Shen<sup>*</sup>
           </p>
-          <span class="pub-venue">NeurIPS 2026</span>
-          <p class="pub-links">
-            <a href="https://hendrick-wang.github.io/">PDF</a>
-            <span class="sep">/</span>
-            <a href="https://hendrick-wang.github.io/">Code</a>
-            <span class="sep">/</span>
-            <a href="https://hendrick-wang.github.io/">BibTeX</a>
-          </p>
+          <div class="venue-line"><span class="pub-venue">NeurIPS 2026</span></div>
+        </div>
+        <div class="pub-more">
+          <div class="pub-links">
+            <a href="https://neurips.cc/virtual/2026/loc/sydney/poster/155746">NeurIPS</a>
+            <a href="https://github.com/PeriodBLUE/RIGOR">Code</a>
+            <button type="button" class="abstract-toggle" aria-controls="rigor-abstract" aria-expanded="false" hidden>Abstract <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
+            <button type="button" class="copy-bib" aria-label="Copy BibTeX for rigor" title="Copy BibTeX" hidden>
+              <span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8.5" height="9" rx="1.5"/><path d="M10.5 3.5v-.3A1.7 1.7 0 0 0 8.8 1.5H3.5a1.7 1.7 0 0 0-1.7 1.7v5.6a1.7 1.7 0 0 0 1.7 1.7"/></svg> BibTeX</span><span class="copied"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.5 8.5 3.5 3.5L14 4"/></svg> Copied</span>
+            </button>
+          </div>
+          <div class="pub-abstract" id="rigor-abstract" hidden>
+            <p>A single misleading message can send a whole team of agents down the wrong path. RIGOR estimates which agents pose a risk on each query and adjusts who can exchange messages. Training gives greater weight to cases where errors spread furthest. <a href="https://neurips.cc/virtual/2026/loc/sydney/poster/155746">Full abstract</a></p>
+          </div>
+          <div class="manual-bib" hidden>
+            <p>Copy the selected citation manually. <button type="button">Close</button></p>
+            <pre tabindex="0">@inproceedings{ran2026rigor,
+  title = {{RIGOR: Risk-Gated Topology Adaptation for Robust LLM Multi-Agent Reasoning}},
+  author = {Fengyuan Ran and Yikuan Wang and Yanming Li and Wenjie Lu and Tongtong Wu and Senquan Yi and Yuheng Wang and Qiqi Lin and Yuxin Wu and Minghui Zhou and Naiqiang Tan and Li Shen},
+  year = {2026},
+  booktitle = {Advances in Neural Information Processing Systems},
+  url = {https://neurips.cc/virtual/2026/loc/sydney/poster/155746}
+}</pre>
+          </div>
         </div>
       </article>
 
 
-      <article class="pub">
+      <article class="pub" id="collective-ai">
         <div class="pub-thumb"><img src="./assets/img/science.png" alt="Science of Collective AI" /></div>
         <div class="pub-body">
-          <a class="pub-title" href="https://arxiv.org/pdf/2602.05289">Towards a Science of Collective AI: LLM-based Multi-Agent Systems Need a Transition from Blind Trial-and-Error to Rigorous Science</a>
+          <a class="pub-title" href="https://arxiv.org/abs/2602.05289">Towards a Science of Collective AI: LLM-based Multi-Agent Systems Need a Transition from Blind Trial-and-Error to Rigorous Science</a>
           <p class="pub-authors">
             Jingru Fan, Dewen Liu, Yufan Dang, Huatao Li, <span class="me">Yuheng Wang</span>, Wei Liu, Feiyu Duan, et al., Chen Qian<sup>*</sup>, Zhiyuan Liu<sup>*</sup>, Maosong Sun
           </p>
-          <span class="pub-venue">Position Paper · February 2026</span>
-          <p class="pub-links">
+          <div class="venue-line"><span class="pub-venue">Position Paper · February 2026</span></div>
+        </div>
+        <div class="pub-more">
+          <div class="pub-links">
             <a href="https://arxiv.org/pdf/2602.05289">PDF</a>
-            <span class="sep">/</span>
-            <a href="https://arxiv.org/abs/2602.05289">Code</a>
-            <span class="sep">/</span>
-            <a href="https://arxiv.org/abs/2602.05289">BibTeX</a>
-          </p>
+            <button type="button" class="abstract-toggle" aria-controls="collective-ai-abstract" aria-expanded="false" hidden>Abstract <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
+            <button type="button" class="copy-bib" aria-label="Copy BibTeX for collective-ai" title="Copy BibTeX" hidden>
+              <span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8.5" height="9" rx="1.5"/><path d="M10.5 3.5v-.3A1.7 1.7 0 0 0 8.8 1.5H3.5a1.7 1.7 0 0 0-1.7 1.7v5.6a1.7 1.7 0 0 0 1.7 1.7"/></svg> BibTeX</span><span class="copied"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.5 8.5 3.5 3.5L14 4"/></svg> Copied</span>
+            </button>
+          </div>
+          <div class="pub-abstract" id="collective-ai-abstract" hidden>
+            <p>How much of a team’s improvement comes from collaboration, and how much comes from extra compute? This position paper proposes a metric to separate the two effects and a catalog of design choices for testing how agents coordinate and share information. <a href="https://arxiv.org/abs/2602.05289">Full abstract</a></p>
+          </div>
+          <div class="manual-bib" hidden>
+            <p>Copy the selected citation manually. <button type="button">Close</button></p>
+            <pre tabindex="0">@misc{fan2026sciencecollectiveai,
+  title = {{Towards a Science of Collective AI: LLM-based Multi-Agent Systems Need a Transition from Blind Trial-and-Error to Rigorous Science}},
+  author = {Jingru Fan and Dewen Liu and Yufan Dang and Huatao Li and Yuheng Wang and Wei Liu and Feiyu Duan and Xuanwen Ding and Shu Yao and Lin Wu and Ruijie Shi and Wai-Shing Leung and Yuan Cheng and Zhongyu Wei and Cheng Yang and Chen Qian and Zhiyuan Liu and Maosong Sun},
+  year = {2026},
+  eprint = {2602.05289},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.CL},
+  doi = {10.48550/arXiv.2602.05289},
+  url = {https://arxiv.org/abs/2602.05289}
+}</pre>
+          </div>
         </div>
       </article>
 
@@ -254,143 +421,220 @@
   </section>
 
   <!-- =========== 02 · INTERNSHIPS =========== -->
-  <section class="section">
+  <section class="section cv" id="internships">
     <div class="section-head">
       <h2 class="section-title">Internships</h2>
     </div>
 
-    <ul class="plain-list">
-      <li>
-        <span class="when">2026.5 — Now</span>
-        <span class="what"><span class="place"><a href="https://join.qq.com/login.html?state=https%3A%2F%2Fjoin.qq.com%2Fprogress.html">Tencent Elite Program</a></span>, Tencent · Agentic RL</span>
+    <ul class="positions">
+      <li class="current">
+        <span class="when">May 2026 – Present</span>
+        <div class="job">
+          <div><a href="https://join.qq.com/login.html?state=https%3A%2F%2Fjoin.qq.com%2Fprogress.html">Tencent Elite Program</a>, Tencent</div>
+          <div class="topic">Agentic RL</div>
+        </div>
+      </li>
+      <li class="current">
+        <span class="when">Aug 2025 – Present</span>
+        <div class="job">
+          <div><a href="https://nlp.csai.tsinghua.edu.cn/">TsinghuaNLP</a>, Tsinghua University</div>
+          <div class="topic">Multi-Agent Systems</div>
+        </div>
       </li>
       <li>
-        <span class="when">2025.8 — Now</span>
-        <span class="what"><span class="place"><a href="https://nlp.csai.tsinghua.edu.cn/">TsinghuaNLP</a></span>, Tsinghua University · Multi-Agent Systems</span>
+        <span class="when">May 2025 – Aug 2026</span>
+        <div class="job">
+          <div><a href="https://sai.sjtu.edu.cn/">SAI</a>, Shanghai Jiao Tong University</div>
+          <div class="topic">Multi-Agent Systems</div>
+        </div>
       </li>
       <li>
-        <span class="when">2025.5 — 2026.8</span>
-        <span class="what"><span class="place"><a href="https://sai.sjtu.edu.cn/">SAI</a></span>, Shanghai Jiao Tong University · Multi-Agent Systems</span>
+        <span class="when">Jun 2024 – Aug 2024</span>
+        <div class="job">
+          <div><a href="http://nlp.nju.edu.cn/homepage/">NJUNLP</a>, Nanjing University</div>
+          <div class="topic">LLM Interpretability · <a href="document/Best_per.pdf">Best Performance Award</a></div>
+        </div>
       </li>
       <li>
-        <span class="when">2024.6 — 2024.8</span>
-        <span class="what"><span class="place"><a href="http://nlp.nju.edu.cn/homepage/">NJUNLP</a></span>, Nanjing University · LLM Interpretability · <a href="document/Best_per.pdf">Best Performance Award</a></span>
-      </li>
-      <li>
-        <span class="when">2024.4 — 2025.6</span>
-        <span class="what"><span class="place"><a href="http://lacc.whu.edu.cn/">LACC Laboratory</a></span>, Wuhan University · LLMs &amp; Agents</span>
+        <span class="when">Apr 2024 – Jun 2025</span>
+        <div class="job">
+          <div><a href="http://lacc.whu.edu.cn/">LACC Laboratory</a>, Wuhan University</div>
+          <div class="topic">LLMs &amp; Agents</div>
+        </div>
       </li>
     </ul>
   </section>
 
   <!-- =========== 03 · ACTIVITIES =========== -->
-  <section class="section">
+  <section class="section cv" id="activities">
     <div class="section-head">
       <h2 class="section-title">Activities</h2>
     </div>
 
-    <p class="subhead">Guest Speaker</p>
-    <ul class="plain-list">
-      <li><span class="when">2025</span><span class="what"><a href="https://meeting.tencent.com/cw/lv91pooj2a">Mathematical Modeling Seminar</a>, Shanghai Jiao Tong University</span></li>
-      <li><span class="when">2025</span><span class="what">Mathematical Modeling Workshop, Wuhan University</span></li>
-      <li><span class="when">2026</span><span class="what">Tech Roundtable, Ubiquant</span></li>
-      <li><span class="when">2026</span><span class="what"><em>Beyond LLM</em> Closed-Door Summit, Sequoia Capital</span></li>
-    </ul>
+    <h3 class="cv-subhead">Guest Speaker</h3>
+    <div class="year-group">
+      <h4 class="when">2026</h4>
+      <ul>
+        <li>Tech Roundtable, <span class="host">Ubiquant</span></li>
+        <li><em>Beyond LLM</em> Closed-Door Summit, <span class="host">Sequoia Capital</span></li>
+      </ul>
+    </div>
+    <div class="year-group">
+      <h4 class="when">2025</h4>
+      <ul>
+        <li><a href="https://meeting.tencent.com/cw/lv91pooj2a">Mathematical Modeling Seminar</a>, <span class="host">Shanghai Jiao Tong University</span></li>
+        <li>Mathematical Modeling Workshop, <span class="host">Wuhan University</span></li>
+      </ul>
+    </div>
 
-    <p class="subhead">Reviewer</p>
-    <ul class="plain-list">
-      <li><span class="when">2027</span><span class="what">ICLR</span></li>
-      <li><span class="when">2026</span><span class="what">ACM MM; ICML; Nature Communications; NLPCC</span></li>
-    </ul>
+    <h3 class="cv-subhead">Reviewer</h3>
+    <div class="year-group">
+      <h4 class="when">2027</h4>
+      <ul>
+        <li>ICLR</li>
+      </ul>
+    </div>
+    <div class="year-group">
+      <h4 class="when">2026</h4>
+      <ul>
+        <li>ACM MM, ICML, Nature Communications, NLPCC</li>
+      </ul>
+    </div>
   </section>
 
   <!-- =========== 03b · FITNESS =========== -->
-  <section class="section">
+  <section class="section" id="fitness" aria-labelledby="fit-title">
     <div class="section-head">
-      <h2 class="section-title">Fitness Log</h2>
+      <h2 class="section-title" id="fit-title">Fitness Log</h2>
+      <div class="fit-switch" role="group" aria-label="Chart metric" hidden>
+        <button type="button" data-metric="fat" aria-pressed="true">Body fat</button>
+        <button type="button" data-metric="weight" aria-pressed="false">Weight</button>
+      </div>
     </div>
 
     <p class="section-sub">
       I'm 5&prime;11&Prime; (~180 cm) and prefer a <a href="https://www.youtube.com/watch?v=vQp8G-BHnI8">lean muscle</a> physique. I train regularly, eat mindfully, and track my body composition.
     </p>
 
-    <p class="fit-latest">
-      Latest &nbsp;·&nbsp; <strong>2026-11-12</strong> &nbsp;·&nbsp; <strong>68.8 kg</strong> &nbsp;·&nbsp; <strong>8.2 %</strong> body fat <small>(InBody)</small>
-    </p>
-
-    <figure class="fit-chart" aria-label="Body fat percentage over time">
-      <svg viewBox="-32 0 632 180" xmlns="http://www.w3.org/2000/svg" role="img">
-        <!-- gridlines -->
-        <line x1="20" y1="20"  x2="580" y2="20"  class="grid"/>
-        <line x1="20" y1="76"  x2="580" y2="76"  class="grid"/>
-        <line x1="20" y1="132" x2="580" y2="132" class="grid"/>
-        <text x="12" y="23"  text-anchor="end" class="axis">13%</text>
-        <text x="12" y="79"  text-anchor="end" class="axis">11%</text>
-        <text x="12" y="135" text-anchor="end" class="axis">9%</text>
-
-        <!-- gradient fill under curve -->
-        <defs>
-          <linearGradient id="fitFade" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0%"  stop-color="var(--accent)" stop-opacity="0.22"/>
-            <stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>
-          </linearGradient>
-        </defs>
-
-        <!-- area (smooth) -->
-        <path class="area" d="M20,22.8 C40.42,36.8 60.83,49.28 81.25,64.8 C84.17,67.02 87.08,75.38 90,76 C104.58,79.11 119.17,69 133.75,76 C136.67,77.4 139.58,98.87 142.5,101.2 C145.42,103.53 148.33,88.51 151.25,90 C162.92,95.97 174.58,118 186.25,123.6 C192.08,126.4 197.92,113.64 203.75,115.2 C232.92,122.98 262.08,149.27 291.25,151.6 C297.08,152.07 302.92,126.71 308.75,123.6 C311.67,122.04 314.58,136.96 317.5,137.6 C361.25,147.22 405,151.6 448.75,154.4 C492.5,157.2 536.25,154.4 580,154.4 L580,160 L20,160 Z"/>
-
-        <!-- line (smooth) -->
-        <path class="line" d="M20,22.8 C40.42,36.8 60.83,49.28 81.25,64.8 C84.17,67.02 87.08,75.38 90,76 C104.58,79.11 119.17,69 133.75,76 C136.67,77.4 139.58,98.87 142.5,101.2 C145.42,103.53 148.33,88.51 151.25,90 C162.92,95.97 174.58,118 186.25,123.6 C192.08,126.4 197.92,113.64 203.75,115.2 C232.92,122.98 262.08,149.27 291.25,151.6 C297.08,152.07 302.92,126.71 308.75,123.6 C311.67,122.04 314.58,136.96 317.5,137.6 C361.25,147.22 405,151.6 448.75,154.4 C492.5,157.2 536.25,154.4 580,154.4"/>
-
-        <!-- points: data-* consumed by tooltip script -->
-        <g class="dots">
-          <circle cx="20"     cy="22.8"  r="3.5" data-date="2026-09-09" data-weight="72.9" data-bf="12.9"/>
-          <circle cx="81.25"  cy="64.8"  r="3.5" data-date="2026-09-16" data-weight="72.8" data-bf="11.4"/>
-          <circle cx="90"     cy="76"    r="3.5" data-date="2026-09-17" data-weight="72.8" data-bf="11.0"/>
-          <circle cx="133.75" cy="76"    r="3.5" data-date="2026-09-22" data-weight="72.4" data-bf="11.0"/>
-          <circle cx="142.5"  cy="101.2" r="3.5" data-date="2026-09-23" data-weight="72.3" data-bf="10.1"/>
-          <circle cx="151.25" cy="90"    r="3.5" data-date="2026-09-24" data-weight="73.0" data-bf="10.5"/>
-          <circle cx="186.25" cy="123.6" r="3.5" data-date="2026-09-28" data-weight="73.3" data-bf="9.3"/>
-          <circle cx="203.75" cy="115.2" r="3.5" data-date="2026-09-30" data-weight="72.4" data-bf="9.6"/>
-          <circle cx="291.25" cy="151.6" r="3.5" data-date="2026-10-10" data-weight="72.7" data-bf="8.3"/>
-          <circle cx="308.75" cy="123.6" r="3.5" data-date="2026-10-12" data-weight="72.7" data-bf="9.3"/>
-          <circle cx="317.5"  cy="137.6" r="3.5" data-date="2026-10-13" data-weight="72.2" data-bf="8.8" data-sm="37.7"/>
-          <circle cx="448.75" cy="154.4" r="3.5" data-date="2026-10-28" data-weight="71.3" data-bf="8.2" data-sm="37.4"/>
-          <circle cx="580"    cy="154.4" r="3.5" data-date="2026-11-12" data-weight="68.8" data-bf="8.2"/>
-        </g>
-      </svg>
-      <div class="fit-tip" hidden></div>
-      <figcaption>Body fat (%) · Sep 9, 2026 → Nov 12, 2026</figcaption>
+    <figure class="fit-chart" hidden>
+      <figcaption>
+        <span class="fit-stat">
+          <strong class="fit-value"></strong>
+          <span class="fit-change"></span>
+        </span>
+        <span class="fit-meta">
+          <time></time>
+          <span class="fit-other"></span>
+          <span class="fit-extra" hidden></span>
+        </span>
+      </figcaption>
+      <div class="fit-plot" tabindex="0" role="slider" aria-valuemin="1" aria-describedby="fit-help">
+        <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="fitFade" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stop-color="var(--accent)" stop-opacity=".16"/>
+              <stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <g class="fit-grid"></g>
+          <path class="area"/>
+          <path class="line"/>
+          <g class="dots"></g>
+          <g class="fit-ends"></g>
+          <g class="fit-cursor">
+            <line/>
+            <circle class="halo" r="10"/>
+            <circle class="center" r="5"/>
+          </g>
+        </svg>
+      </div>
+      <span id="fit-help" hidden>Use the left and right arrow keys to explore each measurement. Home and End jump to the first and last dates.</span>
     </figure>
+
+    <!-- Each row is a measurement. The chart is derived from this table. -->
+    <details class="fit-records" open>
+      <summary>
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 3 5 5-5 5"/></svg>
+        <span>Measurements</span>
+      </summary>
+      <table aria-label="Body composition measurements">
+        <thead><tr><th scope="col">Date</th><th scope="col">Body fat</th><th scope="col">Weight</th><th scope="col">SM</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><time datetime="2026-09-09">Sep 9, 2026</time></th><td>12.9%</td><td>72.9 kg</td><td>—</td></tr>
+          <tr><th scope="row"><time datetime="2026-09-16">Sep 16, 2026</time></th><td>11.4%</td><td>72.8 kg</td><td>—</td></tr>
+          <tr><th scope="row"><time datetime="2026-09-17">Sep 17, 2026</time></th><td>11.0%</td><td>72.8 kg</td><td>—</td></tr>
+          <tr><th scope="row"><time datetime="2026-09-22">Sep 22, 2026</time></th><td>11.0%</td><td>72.4 kg</td><td>—</td></tr>
+          <tr><th scope="row"><time datetime="2026-09-23">Sep 23, 2026</time></th><td>10.1%</td><td>72.3 kg</td><td>—</td></tr>
+          <tr><th scope="row"><time datetime="2026-09-24">Sep 24, 2026</time></th><td>10.5%</td><td>73.0 kg</td><td>—</td></tr>
+          <tr><th scope="row"><time datetime="2026-09-28">Sep 28, 2026</time></th><td>9.3%</td><td>73.3 kg</td><td>—</td></tr>
+          <tr><th scope="row"><time datetime="2026-09-30">Sep 30, 2026</time></th><td>9.6%</td><td>72.4 kg</td><td>—</td></tr>
+          <tr><th scope="row"><time datetime="2026-10-10">Oct 10, 2026</time></th><td>8.3%</td><td>72.7 kg</td><td>—</td></tr>
+          <tr><th scope="row"><time datetime="2026-10-12">Oct 12, 2026</time></th><td>9.3%</td><td>72.7 kg</td><td>—</td></tr>
+          <tr><th scope="row"><time datetime="2026-10-13">Oct 13, 2026</time></th><td>8.8%</td><td>72.2 kg</td><td>37.7 kg</td></tr>
+          <tr><th scope="row"><time datetime="2026-10-28">Oct 28, 2026</time></th><td>8.2%</td><td>71.3 kg</td><td>37.4 kg</td></tr>
+          <tr data-source="InBody"><th scope="row"><time datetime="2026-11-12">Nov 12, 2026</time></th><td>8.2%</td><td>68.8 kg</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </details>
   </section>
 
   <!-- =========== 04 · HONORS =========== -->
-  <section class="section">
+  <section class="section cv" id="honors">
     <div class="section-head">
       <h2 class="section-title">Selected Honors &amp; Awards</h2>
     </div>
 
-    <ul class="plain-list">
-      <li><span class="when">2026</span><span class="what">Outstanding Graduate, Hubei Province</span></li>
-      <li><span class="when">2026</span><span class="what">1st Prize, "Challenge Cup" China Collegiate Entrepreneurship Plan Competition</span></li>
-      <li><span class="when">2025</span><span class="what">Presidential Scholarship (¥100,000), Hong Kong University</span></li>
-      <li><span class="when">2025</span><span class="what">Leijun Scholarship, Wuhan University</span></li>
-      <li><span class="when">2025</span><span class="what">Leijun Innovation Fund, Wuhan University</span></li>
-      <li><span class="when">2025</span><span class="what">1st Prize, China College Student Computer Design Competition</span></li>
-      <li><span class="when">2025</span><span class="what">2nd Prize, China Robot and Artificial Intelligence Competition</span></li>
-      <li><span class="when">2024</span><span class="what">Huawei Scholarship, Wuhan University (Top 1% Faculty-wide)</span></li>
-      <li><span class="when">2024</span><span class="what">Bronze Medal, NeurIPS – Ariel Data Challenge</span></li>
-      <li><span class="when">2024</span><span class="what">Bronze Medal, Kaggle · LMSYS Chatbot Arena Human Preference</span></li>
-      <li><span class="when">2024</span><span class="what">1st Prize, China National Collegiate Mathematical Modeling</span></li>
-      <li><span class="when">2024</span><span class="what">1st Prize, "Huazhong Cup" Modeling Challenge (7 / 5000+)</span></li>
-      <li><span class="when">2022 — 2024</span><span class="what">WHU Excellent Scholarship, Wuhan University</span></li>
-      <li><span class="when">2021</span><span class="what">2nd Prize, National Middle School Mathematics Olympiad (Anhui)</span></li>
-    </ul>
+    <div class="year-group">
+      <h3 class="when">2026</h3>
+      <ul>
+        <li><strong>Outstanding Graduate</strong>, Hubei Province</li>
+        <li><strong>1st Prize</strong>, “Challenge Cup” China Collegiate Entrepreneurship Plan Competition</li>
+      </ul>
+    </div>
+    <div class="year-group">
+      <h3 class="when">2025</h3>
+      <ul>
+        <li><strong>Presidential Scholarship (¥100,000)</strong>, Hong Kong University</li>
+        <li>Leijun Scholarship, Wuhan University</li>
+        <li>Leijun Innovation Fund, Wuhan University</li>
+        <li>1st Prize, China College Student Computer Design Competition</li>
+        <li>2nd Prize, China Robot and Artificial Intelligence Competition</li>
+      </ul>
+    </div>
+    <details class="earlier">
+      <summary>
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 3 5 5-5 5"/></svg>
+        <span class="show-label">Show earlier honors</span><span class="hide-label">Hide earlier honors</span> (2021–2024)
+      </summary>
+      <div class="year-group">
+        <h3 class="when">2024</h3>
+        <ul>
+          <li><strong>Huawei Scholarship</strong>, Wuhan University (Top 1% Faculty-wide)</li>
+          <li>Bronze Medal, NeurIPS – Ariel Data Challenge</li>
+          <li>Bronze Medal, Kaggle · LMSYS Chatbot Arena Human Preference</li>
+          <li>1st Prize, China National Collegiate Mathematical Modeling</li>
+          <li>1st Prize, “Huazhong Cup” Modeling Challenge (7 / 5000+)</li>
+        </ul>
+      </div>
+      <div class="year-group">
+        <h3 class="when range">2022–2024</h3>
+        <ul>
+          <li>WHU Excellent Scholarship, Wuhan University</li>
+        </ul>
+      </div>
+      <div class="year-group">
+        <h3 class="when">2021</h3>
+        <ul>
+          <li>2nd Prize, National Middle School Mathematics Olympiad (Anhui)</li>
+        </ul>
+      </div>
+    </details>
   </section>
 
   <footer class="footer">
     <span>© Yuheng Wang</span>
     <span>Last updated September 2026</span>
+    <span id="weather-credit" hidden>Weather by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></span>
   </footer>
 
 </main>
@@ -402,48 +646,13 @@
     function apply(t) {
       if (t === 'light') root.removeAttribute('data-theme');
       else root.setAttribute('data-theme', t);
-      localStorage.setItem('theme', t);
+      btn.setAttribute('aria-pressed', t === 'ink');
+      try { localStorage.setItem('theme', t); } catch {}
     }
-    apply(localStorage.getItem('theme') || 'light');
+    apply(root.dataset.theme || 'light');
     btn.addEventListener('click', function () {
-      var cur = localStorage.getItem('theme') || 'light';
+      var cur = root.dataset.theme || 'light';
       apply(cur === 'ink' ? 'light' : 'ink');
-    });
-  })();
-
-  // ---- Fitness chart tooltip ----
-  (function () {
-    var chart = document.querySelector('.fit-chart');
-    if (!chart) return;
-    var tip = chart.querySelector('.fit-tip');
-    var svg = chart.querySelector('svg');
-    var dots = chart.querySelectorAll('.dots circle');
-
-    function show(e, c) {
-      var rect = chart.getBoundingClientRect();
-      var cr = c.getBoundingClientRect();
-      var x = cr.left + cr.width / 2 - rect.left;
-      var y = cr.top - rect.top;
-      tip.innerHTML =
-        '<strong>' + c.dataset.bf + '%</strong> &nbsp;·&nbsp; ' + c.dataset.weight + ' kg' +
-        (c.dataset.sm ? ' &nbsp;·&nbsp; ' + c.dataset.sm + ' kg SM' : '') +
-        '<small>' + c.dataset.date + '</small>';
-      tip.style.left = x + 'px';
-      tip.style.top = y + 'px';
-      tip.hidden = false;
-      c.classList.add('active');
-    }
-    function hide(c) {
-      tip.hidden = true;
-      c.classList.remove('active');
-    }
-    dots.forEach(function (c) {
-      c.addEventListener('mouseenter', function (e) { show(e, c); });
-      c.addEventListener('mouseleave', function () { hide(c); });
-      c.addEventListener('touchstart', function (e) { e.preventDefault(); show(e, c); }, { passive: false });
-    });
-    document.addEventListener('touchstart', function (e) {
-      if (!e.target.closest('.fit-chart')) tip.hidden = true;
     });
   })();
 </script>
