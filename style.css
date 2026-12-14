@@ -552,6 +552,23 @@ html[data-theme="ink"] .mark-whu img { filter: brightness(1.87); }
 .year-group li + li { margin-top: 7px; }
 .year-group .host { color: var(--muted); }
 .year-group strong { font-weight: 600; }
+.course-tag {
+  display: inline-block;
+  margin-left: 3px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--bg));
+  color: var(--accent);
+  font-size: 12px;
+  line-height: 1.5;
+  vertical-align: 1px;
+}
+@media (min-width: 721px) {
+  .course .host::before { content: "·"; margin: 0 7px 0 3px; }
+}
+@media (max-width: 720px) {
+  .course .host { display: block; font-size: 14px; }
+}
 #honors .year-group + .year-group {
   margin-top: 16px;
   border-top: 1px solid var(--hairline);
