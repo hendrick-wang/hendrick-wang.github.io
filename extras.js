@@ -97,6 +97,8 @@
   }
 
   // The portrait and the research figures share one accessible viewer.
+  const pin = icon('<path d="M20 10c0 5.3-8 12-8 12S4 15.3 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.75"/>')
+  const expand = icon('<path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>')
   const viewer = document.createElement('dialog')
   viewer.id = 'media-viewer'
   viewer.setAttribute('aria-labelledby', 'viewer-title')
@@ -113,15 +115,15 @@
           <span class="position" aria-live="polite"></span>
           <button class="next" title="Right arrow">Next</button>
         </div>
-        <a class="original" target="_blank" rel="noopener">Full size</a>
+        <div class="photo-caption" hidden>
+          <a href="https://www.google.com/maps/search/?api=1&amp;query=Bosphorus%2C%20Istanbul" target="_blank" rel="noopener noreferrer">${pin} Bosphorus, Istanbul</a>
+          <span>Age 22</span>
+        </div>
+        <a class="original" target="_blank" rel="noopener" title="Open full-size image" aria-label="Open full-size image"><span>Full size</span>${expand}</a>
       </div>
     </div>`
-  const map = document.createElement('a')
-  map.href = 'https://www.google.com/maps/search/?api=1&query=Bosphorus%2C%20Istanbul'
-  map.target = '_blank'
-  map.rel = 'noopener noreferrer'
-  map.textContent = 'Bosphorus, Istanbul'
-  $('.viewer-end', viewer).prepend(map)
+  portrait.setAttribute('aria-haspopup', 'dialog')
+  portrait.setAttribute('aria-label', 'View portrait of Yuheng Wang')
   document.body.append(viewer)
 
   const titleOf = paper => $('.pub-title', paper).textContent.trim()
@@ -133,8 +135,8 @@
     const img = $('img', viewer)
     viewer.classList.toggle('portrait-view', personal)
     $('.paging', viewer).hidden = personal || gallery.length < 2
-    map.hidden = !personal
-    $('#viewer-title').textContent = personal ? 'On the Bosphorus, age 22' : titleOf(link.closest('.pub'))
+    $('.photo-caption', viewer).hidden = !personal
+    $('#viewer-title').textContent = personal ? 'Yuheng Wang' : titleOf(link.closest('.pub'))
     $('.position', viewer).textContent = (index + 1) + ' / ' + gallery.length
     $('.original', viewer).href = img.src = link.href
     img.alt = $('img', link).alt
@@ -168,7 +170,9 @@
   $('.next', viewer).onclick = () => step(1)
   $('.previous', viewer).onclick = () => step(-1)
   $('.dismiss', viewer).onclick = () => viewer.close()
-  viewer.addEventListener('click', e => { if (e.target === viewer) viewer.close() })
+  viewer.addEventListener('click', e => {
+    if (e.target === viewer || e.target.matches('.portrait-view .viewer-image img')) viewer.close()
+  })
   viewer.addEventListener('keydown', e => {
     if (e.key === 'ArrowRight') step(1)
     if (e.key === 'ArrowLeft') step(-1)

@@ -112,7 +112,6 @@ body:has(#media-viewer[open]) { overflow: hidden; }
   background: var(--bg); color: var(--fg); box-shadow: 0 15px 75px #0003;
 }
 #media-viewer::backdrop { background: rgba(8, 12, 20, .62); }
-#media-viewer.portrait-view { width: min(440px, 91vw); }
 #media-viewer .viewer-box { padding: 18px 22px; }
 #media-viewer .viewer-top,
 #media-viewer .viewer-end { display: flex; gap: 14px; align-items: center; justify-content: space-between; }
@@ -134,6 +133,112 @@ body:has(#media-viewer[open]) { overflow: hidden; }
   #media-viewer .paging { gap: 12px; }
   #media-viewer .viewer-end { margin-top: 8px; }
 }
+/* Give the photograph its own treatment, keeping the figure controls unchanged. */
+body:has(#media-viewer.portrait-view[open]) .avatar-image img { visibility: hidden; }
+#media-viewer .original svg { display: none; }
+#media-viewer.portrait-view {
+  width: fit-content;
+  max-width: calc(100vw - 32px);
+  max-height: 100vh;
+  max-height: 100dvh;
+  overflow: visible;
+  background: transparent;
+  color: #fff;
+  border-radius: 0;
+  box-shadow: none;
+}
+#media-viewer.portrait-view::backdrop {
+  background: rgb(9 13 20 / 88%);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+#media-viewer.portrait-view .viewer-box { position: relative; padding: 0; }
+#media-viewer.portrait-view .viewer-top { position: absolute; z-index: 1; top: 8px; right: 8px; margin: 0; }
+#media-viewer.portrait-view h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#media-viewer.portrait-view .dismiss {
+  width: 44px;
+  height: 44px;
+  flex-basis: 44px;
+  border-radius: 50%;
+  background: rgb(20 24 30 / 54%);
+  background-clip: padding-box;
+  border: 5px solid transparent;
+  margin: 0;
+  color: white;
+}
+#media-viewer.portrait-view .dismiss:hover { background-color: rgb(20 24 30 / 77%); }
+#media-viewer.portrait-view .dismiss svg { width: 19px; height: 19px; }
+#media-viewer.portrait-view img {
+  width: auto;
+  height: auto;
+  max-width: min(580px, 100vw - 32px);
+  max-height: min(78vh, 100vh - 90px);
+  max-height: min(78dvh, 100dvh - 90px);
+  border-radius: 12px;
+  background: transparent;
+  cursor: zoom-out;
+  box-shadow: 0 12px 46px rgb(0 0 0 / 22%);
+}
+#media-viewer.portrait-view .viewer-end { margin-top: 5px; gap: 5px; }
+#media-viewer.portrait-view a {
+  color: rgb(255 255 255 / 92%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  min-height: 44px;
+  white-space: nowrap;
+}
+#media-viewer.portrait-view a:hover { color: white; }
+#media-viewer.portrait-view :focus-visible { outline: 2px solid white; outline-offset: 2px; }
+.photo-caption { display: flex; align-items: center; font-size: 15px; }
+.photo-caption a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.photo-caption span {
+  display: inline-flex;
+  align-items: center;
+  color: rgb(255 255 255 / 72%);
+  font-feature-settings: "lnum", "onum" 0;
+  white-space: nowrap;
+}
+.photo-caption span::before { content: "·"; margin: 0 10px; }
+#media-viewer.portrait-view .original { width: 44px; margin-right: -9px; justify-content: center; }
+#media-viewer.portrait-view .original svg { display: block; width: 20px; height: 20px; }
+#media-viewer.portrait-view .original span { display: none; }
+@media (min-width: 760px), (orientation: landscape) {
+  #media-viewer.portrait-view .viewer-top {
+    position: fixed;
+    top: max(20px, env(safe-area-inset-top));
+    right: max(20px, env(safe-area-inset-right));
+  }
+  #media-viewer.portrait-view .dismiss {
+    background: rgb(255 255 255 / 10%);
+    border: 1px solid rgb(255 255 255 / 16%);
+  }
+  #media-viewer.portrait-view .dismiss:hover { background: rgb(255 255 255 / 20%); }
+  #media-viewer.portrait-view .dismiss svg { width: 22px; height: 22px; }
+}
+@media (max-width: 380px), (max-height: 430px) {
+  .photo-caption { font-size: 14px; }
+  .photo-caption span::before { margin: 0 6px; }
+}
+@media (max-width: 290px), (max-height: 370px) {
+  .photo-caption span { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #media-viewer.portrait-view[open] .viewer-image { animation: show-photo 210ms ease-out; }
+  #media-viewer.portrait-view[open] .viewer-end,
+  #media-viewer.portrait-view[open] .viewer-top,
+  #media-viewer.portrait-view[open]::backdrop { animation: photo-fade 175ms ease-out; }
+  @keyframes show-photo { from { opacity: 0; transform: scale(.966); } }
+  @keyframes photo-fade { from { opacity: 0; } }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .theme-switch button { transition: none; }
 }
