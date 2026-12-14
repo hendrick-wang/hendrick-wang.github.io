@@ -484,7 +484,54 @@ a:hover {
   background: var(--accent);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 10%, var(--bg));
 }
-.positions .job { padding-left: 22px; }
+#internships { scroll-margin-top: clamp(20px, 50vh - 238px, 165px); }
+.positions .job {
+  --logo-space: 44px;
+  display: grid;
+  grid-template-columns: var(--logo-space) minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding-left: 22px;
+}
+.job-mark {
+  display: grid;
+  place-items: center;
+  width: var(--logo-space);
+  height: 38px;
+  overflow: hidden;
+}
+.job-mark img {
+  display: block;
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+.mark-thunlp img { width: 38px; height: 38px; }
+.mark-tencent img, .mark-njunlp img { border-radius: 6px; }
+/* The SAI wordmark sits between the university name and the school name
+   in the official 692 × 84 header. Keep the source file intact. */
+.mark-sai {
+  position: relative;
+  height: auto;
+  aspect-ratio: 128 / 60;
+}
+.mark-sai img {
+  position: absolute;
+  max-width: none;
+  width: 540.625%;
+  height: auto;
+  left: -280.46875%;
+  top: -20%;
+  filter: brightness(.15);
+}
+html[data-theme="ink"] .mark-sai img { filter: none; }
+html[data-theme="ink"] .mark-thunlp img { filter: invert(1) hue-rotate(180deg); }
+html[data-theme="ink"] .mark-whu img { filter: brightness(1.87); }
+.job-award { white-space: nowrap; }
+@media (max-width: 705px) {
+  .job-award { display: block; white-space: normal; }
+  .job-award span { display: none; }
+}
 .positions .topic { margin-top: 2px; color: var(--muted); font-size: 14px; }
 .cv-subhead {
   display: flex;
@@ -530,8 +577,10 @@ a:hover {
 .earlier summary:hover { color: var(--accent-hover); }
 @media (max-width: 580px) {
   .positions li { --rail: 5px; display: block; padding-left: 24px; }
-  .positions .when { display: block; margin-bottom: 2px; }
-  .positions .job { padding-left: 0; }
+  .positions .when { display: block; margin-bottom: 5px; }
+  .positions .job { --logo-space: 40px; padding-left: 0; gap: 11px; }
+  .positions .job-mark { align-self: start; margin-top: 4px; }
+  .positions .mark-sai { margin-top: 12px; }
   .year-group { grid-template-columns: 54px minmax(0,1fr); gap: 7px; }
   .year-group .when { font-size: 13px; line-height: 1.75; }
   .year-group .when.range { font-size: 12px; letter-spacing: -.035em; line-height: 1.9; }
