@@ -32,6 +32,54 @@
   if ('ResizeObserver' in window) new ResizeObserver(requestReading).observe($('main'))
   measureReading()
 
+  // Only the month is displayed. The HTML snapshot also works offline and without JS.
+  const updated = $('#last-updated')
+  const monthInShanghai = ms => new Date(ms + 8 * 3600000).toISOString().slice(0, 7)
+  const monthLabel = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+  function showMonth(month) {
+    if (month <= updated.dateTime) return
+    updated.dateTime = month
+    updated.textContent = monthLabel.format(Date.parse(month + '-01T00:00:00Z'))
+  }
+  async function updateMonth() {
+    const key = 'homepage:main-month:v1'
+    const now = Date.now()
+    const current = monthInShanghai(now)
+    let cached
+    try { cached = JSON.parse(localStorage.getItem(key)) } catch {}
+    if (/^\d{4}-(0[1-9]|1[0-2])$/.test(cached?.month) && cached.month <= current) {
+      showMonth(cached.month)
+      if (now >= cached.checked && now - cached.checked < 3600000) return
+    }
+    if (updated.dateTime >= current) return
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), 6000)
+    try {
+      const response = await fetch('https://api.github.com/repos/hendrick-wang/hendrick-wang.github.io/commits?sha=main&per_page=1', {
+        credentials: 'omit', referrerPolicy: 'no-referrer', signal: controller.signal
+      })
+      if (!response.ok) return
+      const [latest] = await response.json()
+      const committed = Date.parse(latest?.commit?.committer?.date)
+      if (!Number.isFinite(committed)) return
+      const month = monthInShanghai(committed)
+      showMonth(month)
+      localStorage.setItem(key, JSON.stringify({ month, checked: now }))
+    } catch {
+      // Keep the last confirmed commit month if GitHub or storage is unavailable.
+    } finally {
+      clearTimeout(timeout)
+    }
+  }
+  if ('IntersectionObserver' in window) {
+    const footer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      footer.disconnect()
+      updateMonth()
+    }, {rootMargin: '400px'})
+    footer.observe(updated)
+  } else updateMonth()
+
   // Copy the local BibTeX record even when reading the site from a file URL.
   const status = $('.copy-status')
   for (const paper of papers) {

@@ -31,11 +31,77 @@
   font-size: 14px;
   line-height: 1.45;
 }
-.weather { color: var(--muted); font-feature-settings: "lnum", "onum" 0; }
-.weather:hover { color: var(--accent); }
+.weather-box { position: relative; }
+.weather {
+  color: var(--muted); font-family: inherit; font-feature-settings: "lnum", "onum" 0;
+  background: none; border: 0; cursor: pointer; padding: 0;
+}
+.weather:hover, .weather[aria-expanded="true"] { color: var(--accent); }
+.weather-box :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.weather::after {
+  content: ""; border: solid currentColor; border-width: 0 1px 1px 0;
+  width: 5px; height: 5px; transform: translateY(-1px) rotate(45deg); margin-left: 2px;
+}
+.weather[aria-expanded="true"]::after { transform: translateY(2px) rotate(225deg); }
 .weather svg { width: 18px; height: 18px; color: var(--accent); margin-right: 1px; }
 .weather .sun { color: #bf7200; }
 html[data-theme="ink"] .weather .sun { color: #f3bf6b; }
+.moon-disc { color: #576d91; }
+html[data-theme="ink"] .moon-disc { color: #ffdfa5; }
+#shanghai-sky {
+  --sunlight: #ce8520;
+  position: absolute;
+  top: calc(100% + 9px);
+  width: min(324px, 100vw - 24px);
+  z-index: 10;
+  background: var(--bg);
+  color: var(--fg);
+  border: 1px solid var(--hairline);
+  border-radius: 13px;
+  padding: 11px 20px 0;
+  box-shadow: 0 14px 38px -10px #152a4433, 0 1px 4px #152a440e;
+  font-size: 14px;
+  line-height: 1.4;
+  font-feature-settings: "lnum", "onum" 0, "tnum";
+}
+html[data-theme="ink"] #shanghai-sky { --sunlight: #ebb46c; box-shadow: 0 14px 40px #0006; }
+#shanghai-sky::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: calc(var(--tip) - 7px);
+  width: 12px;
+  height: 12px;
+  background: var(--bg);
+  border: solid var(--hairline);
+  border-width: 1px 0 0 1px;
+  transform: rotate(45deg);
+}
+.sky-heading, .sky-bottom, .sun-times { display: flex; align-items: center; gap: 8px; }
+.sky-heading strong { font-weight: 600; font-size: 17px; }
+.sky-now { color: var(--muted); margin-left: auto; }
+.sky-heading button {
+  display: grid; place-items: center; background: none; border: 0;
+  margin: -6px -12px -6px -4px; width: 40px; height: 40px;
+  color: var(--muted); cursor: pointer;
+}
+.sky-heading button:hover { color: var(--accent); }
+.sky-day svg { display: block; width: 100%; color: var(--sunlight); margin: 3px 0 0; }
+.sun-times { justify-content: space-between; text-align: center; color: var(--muted); font-size: 13px; }
+.sun-times div { min-width: 50px; }
+.sun-times time, .day-length { display: block; color: var(--fg); font-size: 18px; }
+.sun-times .day-length { font-size: 17px; }
+.sky-bottom { margin-top: 14px; min-height: 48px; font-size: 13px; border-top: 1px solid var(--hairline); }
+.sky-bottom .forecast { margin-left: auto; white-space: nowrap; padding: 10px 0; }
+@media (max-width: 360px) {
+  #shanghai-sky { padding-inline: 14px; }
+  .sky-bottom { gap: 5px; }
+}
+@media print { #shanghai-sky { display: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  #shanghai-sky { animation: show-sky .16s ease-out; }
+  @keyframes show-sky { from { opacity: 0; transform: translateY(-4px); } }
+}
 .publications-heading { padding-right: 66px; }
 .full-publications { margin-left: auto; }
 .full-publications svg { width: 16px; height: 16px; }
