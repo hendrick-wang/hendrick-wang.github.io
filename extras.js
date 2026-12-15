@@ -308,7 +308,7 @@
     {
       key: 'sunHighSchool', name: 'Haoxiang Sun', school: 'UCB',
       url: 'https://hxiang-sun.com/',
-      note: 'Classmates in high school, friends ever since.'
+      note: 'We go back to high school, where Haoxiang was in a lower grade than I was.'
     },
     {
       key: 'shiRoadTrip', name: 'Ruijie Shi', school: 'MIT',
