@@ -668,11 +668,41 @@
 
   <footer class="footer">
     <span>© Yuheng Wang</span>
-    <span>Last updated September 2026</span>
-    <span id="weather-credit" hidden>Weather by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></span>
+    <button id="friends" type="button" aria-haspopup="dialog" aria-controls="friend-library" hidden><span aria-hidden="true">{ }</span> friends.bib</button>
+    <div class="footer-meta">
+      <span>Last updated September 2026</span>
+      <span id="weather-credit" hidden>Weather by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></span>
+    </div>
   </footer>
 
 </main>
+
+<dialog id="friend-library" aria-labelledby="friend-title">
+  <div class="friend-window">
+    <div class="friend-bar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM14 3v5h5M8 12h7m-7 4h5"/></svg>
+      <h2 id="friend-title">friends.bib</h2>
+      <button class="friend-shuffle" type="button" aria-label="Show a random friend" title="Show a random friend">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path stroke-width="2.8" d="M8 8h.1M16 8h.1M12 12h.1M8 16h.1M16 16h.1"/></svg>
+      </button>
+      <button class="friend-close" type="button" aria-label="Close friends.bib" title="Close (Esc)" autofocus>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>
+      </button>
+    </div>
+    <div class="friend-entry" aria-live="polite" aria-atomic="true">
+      <template>
+        <div class="friend-record">
+          <div><b>@friend</b>{<span class="friend-key"></span>,</div>
+          <div class="friend-field"><span>name</span><span>=</span><span>{<a class="friend-name" target="_blank" rel="noopener noreferrer"></a>},</span></div>
+          <div class="friend-field"><span>org</span><span>=</span><span>{<span class="friend-school"></span>},</span></div>
+          <div class="friend-field"><span>note</span><span>=</span><span>{<span class="friend-note"></span>}</span></div>
+          <div>}</div>
+        </div>
+      </template>
+    </div>
+    <div class="friend-list" role="group" aria-label="Choose a friend"></div>
+  </div>
+</dialog>
 
 <script>
   (function () {

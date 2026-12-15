@@ -255,7 +255,7 @@
   })
   $('button', find).onclick = clearSearch
   document.addEventListener('keydown', e => {
-    if (viewer.open || e.defaultPrevented || e.isComposing || e.metaKey || e.altKey || e.ctrlKey) return
+    if ($('dialog[open]') || e.defaultPrevented || e.isComposing || e.metaKey || e.altKey || e.ctrlKey) return
     if (e.key === 'Escape' && !find.hidden) return clearSearch()
     if (e.key !== '/' || e.target.closest('input, textarea, select, [contenteditable]')) return
     e.preventDefault()
@@ -297,4 +297,112 @@
       b.onclick = () => { highlight(false); search(name, works) }
     }
   }
+
+  // A small, personal bibliography tucked into the footer.
+  const friends = [
+    {
+      key: 'ranUndergrad', name: 'Fengyuan Ran', school: 'PKU',
+      url: 'https://periodblue.github.io/',
+      note: 'My go-to research buddy back in undergrad.'
+    },
+    {
+      key: 'sunHighSchool', name: 'Haoxiang Sun', school: 'UCB',
+      url: 'https://hxiang-sun.com/',
+      note: 'Classmates in high school, friends ever since.'
+    },
+    {
+      key: 'shiRoadTrip', name: 'Ruijie Shi', school: 'MIT',
+      url: 'https://scholar.google.com/citations?user=1TbBPLYAAAAJ&hl=en',
+      note: 'We interned together at Tsinghua and went on a road trip.'
+    },
+    {
+      key: 'yangAllIn', name: 'Runde Yang', school: 'SJTU',
+      url: 'https://sjtufreshman.github.io/',
+      note: 'My first mentee. We share bylines at top conferences and a table for Texas Hold’em.'
+    },
+    {
+      key: 'zhangHoops', name: 'Qiran Zhang', school: 'SJTU',
+      url: 'https://positionprivacy.github.io/',
+      note: 'My first junior labmate and my basketball buddy.'
+    },
+    {
+      key: 'liFirstPaper', name: 'Bobo Li', school: 'NUS',
+      url: 'https://www.libobo.site/',
+      note: 'My senior labmate in Wuhan. We tackled tough problems together, and he helped me publish my first paper at a top conference.'
+    },
+    {
+      key: 'feiCompass', name: 'Hao Fei', school: 'Oxford',
+      url: 'https://haofei.vip/',
+      note: 'My academic big brother in undergrad. Whenever I felt lost, he helped me find my way.'
+    }
+  ]
+  const trigger = $('#friends')
+  const library = $('#friend-library')
+  const entry = $('.friend-entry', library)
+  const shuffle = $('.friend-shuffle', library)
+  const list = $('.friend-list', library)
+  let current = 0
+  const records = friends.map((friend, i) => {
+    const record = $('template', entry).content.firstElementChild.cloneNode(true)
+    const link = $('.friend-name', record)
+    link.href = friend.url
+    link.textContent = friend.name
+    $('.friend-key', record).textContent = friend.key
+    $('.friend-school', record).textContent = friend.school
+    $('.friend-note', record).textContent = friend.note
+    entry.append(record)
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.textContent = friend.name.split(' ')[0]
+    button.setAttribute('aria-label', friend.name)
+    button.onclick = () => showFriend(i)
+    list.append(button)
+    return { button, record }
+  })
+
+  // Point to the footer when there is room. On short screens use a centered dialog.
+  function positionLibrary() {
+    if (!library.open) return
+    const anchor = trigger.getBoundingClientRect()
+    const fits = anchor.top >= library.offsetHeight + 24 && anchor.top < innerHeight
+    library.classList.toggle('at-footer', fits)
+    if (!fits) return
+    library.style.setProperty('--friend-bottom', (innerHeight - anchor.top + 11) + 'px')
+    library.style.setProperty('--friend-tip', (anchor.left + anchor.width / 2 - library.getBoundingClientRect().left) + 'px')
+  }
+  function showFriend(i) {
+    current = i
+    records.forEach(({button, record}, j) => {
+      button.setAttribute('aria-pressed', String(i === j))
+      record.setAttribute('aria-hidden', String(i !== j))
+    })
+    if (!library.open) return
+    if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      entry.animate([{ opacity: .3, transform: 'translateY(3px)' }, { opacity: 1, transform: 'none' }], { duration: 180 })
+    }
+  }
+  trigger.hidden = false
+  trigger.onclick = () => {
+    showFriend(current)
+    library.showModal()
+    positionLibrary()
+  }
+  shuffle.onclick = () => {
+    const step = 1 + Math.floor(Math.random() * (friends.length - 1))
+    showFriend((current + step) % friends.length)
+    if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      $('svg', shuffle).animate([{ rotate: '0deg' }, { rotate: '360deg' }], { duration: 400, easing: 'ease-out' })
+    }
+  }
+  library.onkeydown = event => {
+    if (event.altKey || event.metaKey || event.ctrlKey) return
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+    event.preventDefault()
+    const delta = event.key === 'ArrowLeft' ? -1 : 1
+    showFriend((current + delta + friends.length) % friends.length)
+    records[current].button.focus({ preventScroll: true })
+  }
+  $('.friend-close', library).onclick = () => library.close()
+  library.onclick = event => { if (event.target === library) library.close() }
+  window.addEventListener('resize', positionLibrary)
 })()
