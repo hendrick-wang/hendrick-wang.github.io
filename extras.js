@@ -306,9 +306,9 @@
       note: 'My go-to research buddy back in undergrad.'
     },
     {
-      key: 'sunHighSchool', name: 'Haoxiang Sun', school: 'UCB',
+      key: 'sunMiddleSchool', name: 'Haoxiang Sun', school: 'UCB',
       url: 'https://hxiang-sun.com/',
-      note: 'We go back to high school, where Haoxiang was in a lower grade than I was.'
+      note: 'Haoxiang was in a lower grade at our middle school. We’ve been close friends ever since.'
     },
     {
       key: 'shiRoadTrip', name: 'Ruijie Shi', school: 'MIT',
