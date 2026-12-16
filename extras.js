@@ -157,6 +157,10 @@
         <button class="dismiss" aria-label="Close" autofocus>${cross}</button>
       </div>
       <div class="viewer-image"><img alt=""></div>
+      <div class="viewer-video" hidden>
+        <video playsinline preload="metadata" controls></video>
+        <div class="video-loading" aria-hidden="true"></div>
+      </div>
       <div class="viewer-end">
         <div class="paging">
           <button class="previous" title="Left arrow">Previous</button>
@@ -214,10 +218,64 @@
     link.append($('img', box))
     box.replaceWith(link)
     link.addEventListener('click', openImage)
+    // The play control sits beside the link, never inside it.
+    const source = $('.video-open', paper)
+    if (!source) return
+    const media = document.createElement('div')
+    media.className = 'pub-media'
+    link.replaceWith(media)
+    media.append(link)
+    const badge = document.createElement('button')
+    badge.type = 'button'
+    badge.className = 'video-badge'
+    badge.setAttribute('aria-label', 'Play video for ' + titleOf(paper))
+    badge.setAttribute('aria-haspopup', 'dialog')
+    badge.addEventListener('click', () => openVideo(source))
+    media.append(badge)
   })
   $('.next', viewer).onclick = () => step(1)
   $('.previous', viewer).onclick = () => step(-1)
   $('.dismiss', viewer).onclick = () => viewer.close()
+
+  // Recorded demos share the same dialog, sized to a 16:9 player.
+  const player = $('.viewer-video video', viewer)
+  const videoBox = $('.viewer-video', viewer)
+  function stopVideo() {
+    player.pause()
+    player.removeAttribute('src')
+    player.load()
+  }
+  function openVideo(button, event) {
+    if (event) {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
+      event.preventDefault()
+    }
+    viewer.classList.remove('portrait-view')
+    viewer.classList.add('video-view')
+    $('.viewer-image', viewer).hidden = true
+    videoBox.hidden = false
+    $('#viewer-title').textContent = button.dataset.title
+    $('.viewer-end', viewer).hidden = true
+    if (player.getAttribute('src') !== button.dataset.video) {
+      player.poster = button.dataset.poster || ''
+      player.src = button.dataset.video
+    }
+    if (!viewer.open) viewer.showModal()
+    player.play().catch(() => {})
+  }
+  player.addEventListener('playing', () => player.classList.add('ready'))
+  $$('.video-open').forEach(button => {
+    button.setAttribute('aria-haspopup', 'dialog')
+    button.addEventListener('click', e => openVideo(button, e))
+  })
+  viewer.addEventListener('close', () => {
+    stopVideo()
+    player.classList.remove('ready')
+    viewer.classList.remove('video-view')
+    $('.viewer-image', viewer).hidden = false
+    videoBox.hidden = true
+    $('.viewer-end', viewer).hidden = false
+  })
   viewer.addEventListener('click', e => {
     if (e.target === viewer || e.target.matches('.portrait-view .viewer-image img')) viewer.close()
   })
