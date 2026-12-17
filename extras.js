@@ -447,6 +447,16 @@
       key: 'feiCompass', name: 'Hao Fei', school: 'Oxford',
       url: 'https://haofei.vip/',
       note: 'My academic big brother in undergrad. Whenever I felt lost, he helped me find my way.'
+    },
+    {
+      key: 'tangTeam1003', name: 'Xianhe Tang', school: 'Wuhan University',
+      url: 'https://dblp.org/pid/412/4666.html',
+      note: 'Xianhe and Pufeng have been like brothers to me since college. We won a national first prize in math modeling in 2024.'
+    },
+    {
+      key: 'huangCaptain1003', name: 'Pufeng Huang', school: 'Wuhan University',
+      url: 'https://dblp.org/pid/412/5244.html',
+      note: 'One of my best friends from undergrad. Pufeng captained our math modeling team when we won a national first prize in 2024.'
     }
   ]
   const trigger = $('#friends')
