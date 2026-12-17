@@ -439,6 +439,11 @@
       note: 'My first junior labmate and my basketball buddy.'
     },
     {
+      key: 'baoSummer2026', name: 'Zhuohan Bao', school: 'SJTU',
+      url: 'https://yanghuabei-design.github.io/',
+      note: 'My wonderfully creative mentee. We spent a perfect summer doing research together in 2026.'
+    },
+    {
       key: 'liFirstPaper', name: 'Bobo Li', school: 'NUS',
       url: 'https://www.libobo.site/',
       note: 'My senior labmate in Wuhan. We tackled tough problems together, and he helped me publish my first paper at a top conference.'

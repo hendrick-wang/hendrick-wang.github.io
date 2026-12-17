@@ -433,6 +433,7 @@ html[data-theme="ink"] #friend-library::backdrop { background: rgb(15 20 25 / 70
   .friend-entry { padding: 14px; }
   .friend-field { padding-left: 1ch; }
   #friend-library .friend-list button { flex: 0 0 calc(100% / 3); }
+  #friend-library .friend-list button:where(:nth-last-child(-n+4)) { flex-basis: 25%; }
   .friend-list [aria-pressed="true"]::before { inset: auto 25% 5px; z-index: 1; }
 }
 @media (max-width: 360px) {
