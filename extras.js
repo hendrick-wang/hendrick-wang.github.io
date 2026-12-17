@@ -389,13 +389,20 @@
       const node = [...authors.childNodes].find(n => n.nodeType === Node.TEXT_NODE && n.data.split(',').some(s => s.trim() === name))
       if (!node) continue
       const run = node.splitText(node.data.indexOf(name))
-      run.splitText(name.length)
+      const tail = run.splitText(name.length)
       const b = document.createElement('button')
       b.className = 'coauthor'
       b.textContent = name
       b.title = 'View ' + works.size + ' papers with ' + name
       b.setAttribute('aria-label', b.title)
-      run.replaceWith(b)
+      // Keep the comma with the author button when a line wraps.
+      if (tail.data.startsWith(',')) {
+        const group = document.createElement('span')
+        group.style.whiteSpace = 'nowrap'
+        group.append(b, ',')
+        tail.deleteData(0, 1)
+        run.replaceWith(group)
+      } else run.replaceWith(b)
       buttons.push(b)
       const highlight = active => buttons.forEach(btn => btn.classList.toggle('match',active))
       b.onmouseenter = b.onfocus = () => highlight(true)
